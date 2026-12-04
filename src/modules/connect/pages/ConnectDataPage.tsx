@@ -6,10 +6,14 @@ import {
 } from '@trimble-oss/moduswebcomponents-react';
 import type { ITableColumn } from '@trimble-oss/moduswebcomponents';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 
 import { CONNECT_SAMPLE_FILES, connectFileById, type ConnectFile } from '../../../data/connectFiles';
-import { ConnectExplorerDetailsPanel } from '../components/ConnectExplorerDetailsPanel';
+import {
+  ConnectExplorerDetailsPanel,
+  connectExplorerPanelTitle,
+} from '../components/ConnectExplorerDetailsPanel';
+import { ConnectPublishAssignmentModal } from '../components/ConnectPublishAssignmentModal';
 
 function isConnectFile(row: unknown): row is ConnectFile {
   return typeof row === 'object' && row != null && 'kind' in row && 'name' in row;
@@ -64,7 +68,9 @@ const COLUMNS: ITableColumn[] = [
 
 export function ConnectDataPage() {
   const { projectId = '' } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+  const [publishModalOpen, setPublishModalOpen] = useState(false);
   const [pushTarget, setPushTarget] = useState<HTMLElement | null>(null);
   const bindPushTarget = useCallback((node: HTMLDivElement | null) => {
     setPushTarget(node);
@@ -72,7 +78,39 @@ export function ConnectDataPage() {
 
   useEffect(() => {
     setSelectedFileId(null);
+    setPublishModalOpen(false);
   }, [projectId]);
+
+  const clearPublishQuery = useCallback(() => {
+    if (!searchParams.has('publish')) {
+      return;
+    }
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.delete('publish');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [searchParams, setSearchParams]);
+
+  const openPublishModal = useCallback(() => {
+    setPublishModalOpen(true);
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        next.set('publish', 'devices');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [setSearchParams]);
+
+  const closePublishModal = useCallback(() => {
+    setPublishModalOpen(false);
+    clearPublishQuery();
+  }, [clearPublishQuery]);
 
   useEffect(() => {
     if (selectedFileId || !pushTarget) {
@@ -88,6 +126,18 @@ export function ConnectDataPage() {
     () => (selectedFileId ? (connectFileById(selectedFileId) ?? null) : null),
     [selectedFileId],
   );
+
+  useEffect(() => {
+    if (!selectedFile) {
+      setPublishModalOpen(false);
+      clearPublishQuery();
+      return;
+    }
+
+    if (searchParams.get('publish') === 'devices') {
+      setPublishModalOpen(true);
+    }
+  }, [clearPublishQuery, searchParams, selectedFile]);
 
   return (
     <div className="connect-explorer">
@@ -162,12 +212,29 @@ export function ConnectDataPage() {
           <ConnectExplorerDetailsPanel
             key={selectedFile.id}
             file={selectedFile}
-            projectId={projectId}
             targetElement={pushTarget}
-            onClose={() => setSelectedFileId(null)}
+            onClose={() => {
+              closePublishModal();
+              setSelectedFileId(null);
+            }}
+            onPublish={openPublishModal}
           />
         ) : null}
       </div>
+      {selectedFile ? (
+        <ConnectPublishAssignmentModal
+          designVersion={connectExplorerPanelTitle(selectedFile)}
+          open={publishModalOpen}
+          projectId={projectId}
+          onOpenChange={(nextOpen) => {
+            if (nextOpen) {
+              openPublishModal();
+              return;
+            }
+            closePublishModal();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   ModusWcTypography,
 } from '@trimble-oss/moduswebcomponents-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import {
   publishedAssignmentCount,
@@ -21,7 +22,6 @@ import { PROJECT_RECORDS } from '../../../data/projects';
 import {
   closeModusDialog,
   findModusDialog,
-  showModusDialog,
 } from '../../device-management/components/modusDialog';
 import { projectDeviceEquipmentIcon } from '../../project-devices/projectDeviceEquipmentIcon';
 
@@ -130,12 +130,38 @@ export function ConnectPublishAssignmentModal({
   }, [onOpenChange]);
 
   useEffect(() => {
-    if (open) {
-      resetState();
-      showModusDialog(CONNECT_PUBLISH_ASSIGNMENT_MODAL_ID);
+    if (!open) {
+      closeModusDialog(CONNECT_PUBLISH_ASSIGNMENT_MODAL_ID);
       return;
     }
-    closeModusDialog(CONNECT_PUBLISH_ASSIGNMENT_MODAL_ID);
+
+    resetState();
+
+    let cancelled = false;
+    let attempts = 0;
+
+    const tryOpen = () => {
+      if (cancelled) {
+        return;
+      }
+
+      attempts += 1;
+      const dialog = findModusDialog(CONNECT_PUBLISH_ASSIGNMENT_MODAL_ID);
+      if (dialog && !dialog.open) {
+        dialog.showModal();
+        return;
+      }
+
+      if (!dialog && attempts < 12) {
+        requestAnimationFrame(tryOpen);
+      }
+    };
+
+    requestAnimationFrame(() => requestAnimationFrame(tryOpen));
+
+    return () => {
+      cancelled = true;
+    };
   }, [open, resetState]);
 
   useEffect(() => {
@@ -258,7 +284,7 @@ export function ConnectPublishAssignmentModal({
     return () => document.removeEventListener('inputChange', onInputChange);
   }, [open, publishToAll]);
 
-  return (
+  const modal = (
     <ModusWcModal
       aria-label="Edit device assignment"
       customClass="connect-publish-assignment-modal"
@@ -373,4 +399,6 @@ export function ConnectPublishAssignmentModal({
       </div>
     </ModusWcModal>
   );
+
+  return createPortal(modal, document.body);
 }

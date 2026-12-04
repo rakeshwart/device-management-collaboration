@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import {
   ModusWcButton,
   ModusWcIcon,
@@ -10,9 +11,11 @@ import {
 import designSyncAvatar from '../../../assets/images/connect-design-sync-avatar.png';
 import trbFilePreview from '../../../assets/custom-icons/connect-trb-file-preview.svg';
 import type { ConnectFile } from '../../../data/connectFiles';
+import { ConnectPublishAssignmentModal } from './ConnectPublishAssignmentModal';
 
 type ConnectExplorerDetailsPanelProps = {
   file: ConnectFile;
+  projectId: string;
   targetElement: HTMLElement | null;
   onClose: () => void;
 };
@@ -52,9 +55,11 @@ function panelTitle(file: ConnectFile): string {
 
 export function ConnectExplorerDetailsPanel({
   file,
+  projectId,
   targetElement,
   onClose,
 }: ConnectExplorerDetailsPanelProps) {
+  const [publishOpen, setPublishOpen] = useState(false);
   const version = file.version ?? 1;
   const createdOn = file.createdOn ?? file.modifiedOn;
   const createdBy = file.createdBy ?? file.modifiedBy;
@@ -64,6 +69,7 @@ export function ConnectExplorerDetailsPanel({
   const designSync = file.designSync;
 
   return (
+    <>
     <ModusWcUtilityPanel
       aria-label="File details"
       backgroundOverlay={false}
@@ -79,7 +85,7 @@ export function ConnectExplorerDetailsPanel({
           customClass="connect-explorer-file-panel-title"
           hierarchy="h2"
           label={panelTitle(file)}
-          size="lg"
+          size="xs"
           weight="semibold"
         >
           <span>{panelTitle(file)}</span>
@@ -137,7 +143,12 @@ export function ConnectExplorerDetailsPanel({
               View
             </ModusWcButton>
             {isFile ? (
-              <ModusWcButton color="primary" size="sm" variant="filled">
+              <ModusWcButton
+                color="primary"
+                size="sm"
+                variant="filled"
+                onButtonClick={() => setPublishOpen(true)}
+              >
                 <ModusWcIcon decorative name="upload" size="xs" />
                 Publish
               </ModusWcButton>
@@ -355,5 +366,12 @@ export function ConnectExplorerDetailsPanel({
         />
       </div>
     </ModusWcUtilityPanel>
+    <ConnectPublishAssignmentModal
+      designVersion={panelTitle(file)}
+      open={publishOpen}
+      projectId={projectId}
+      onOpenChange={setPublishOpen}
+    />
+    </>
   );
 }

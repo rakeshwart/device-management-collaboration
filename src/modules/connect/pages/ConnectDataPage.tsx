@@ -162,6 +162,7 @@ export function ConnectDataPage() {
           <ConnectExplorerDetailsPanel
             key={selectedFile.id}
             file={selectedFile}
+            projectId={projectId}
             targetElement={pushTarget}
             onClose={() => setSelectedFileId(null)}
           />

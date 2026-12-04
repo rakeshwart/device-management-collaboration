@@ -1,2 +1,1 @@
-export { WorksManagerDevicesPage } from './pages/DevicesPage';
-export { WorksManagerProjectsPage } from './pages/ProjectsPage';
+export { WorksManagerProjectsPage, worksManagerDevicesPath } from './pages/ProjectsPage';

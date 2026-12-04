@@ -5,11 +5,18 @@ import { serverLocationLabel } from '../../../data/devices';
 import { PROJECT_RECORDS } from '../../../data/projects';
 import { usePageTitle } from '../../../hooks/usePageTitle';
 import { ProjectCard } from '../components/ProjectCard';
+import { type ConnectPathProduct } from '../nav';
+import { productById } from '../../../products';
 
 const REGION_ID = 'northAmerica';
 
-export function ConnectProjectsPage() {
-  usePageTitle('Projects', 'Trimble Connect');
+type ConnectProjectsPageProps = {
+  product?: ConnectPathProduct;
+};
+
+export function ConnectProjectsPage({ product = 'connect' }: ConnectProjectsPageProps) {
+  const shellProductId = product === 'worksmanager' ? 'worksmanager' : 'connect';
+  usePageTitle('Projects', productById(shellProductId).label);
   const [view] = useState<'grid'>('grid');
   const projects = PROJECT_RECORDS.filter((project) => project.location === REGION_ID);
   const regionLabel = serverLocationLabel(REGION_ID);
@@ -71,7 +78,7 @@ export function ConnectProjectsPage() {
       </div>
       <div className="connect-projects-grid">
         {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
+          <ProjectCard key={project.id} product={product} project={project} />
         ))}
       </div>
     </div>

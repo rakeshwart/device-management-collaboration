@@ -17,7 +17,7 @@ export const SUBSCRIPTIONS: readonly Subscription[] = [
     id: 's3Wm8kP2nQ5',
     accountName: ACCOUNT_NAME,
     productId: 'worksmanager',
-    plan: 'WorksManager',
+    plan: 'Sitemanagement',
     status: 'active',
   },
   {

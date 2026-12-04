@@ -25,6 +25,9 @@ export function AppShell() {
     : selectedProductNav(product, location.pathname);
   const isMap = location.pathname === DM_MAP_PATH || location.pathname === '/';
   const isConnectProjects = location.pathname === '/connect/projects';
+  const isSiteManagementProjects = location.pathname === '/worksmanager/projects';
+  const isFullBleedProjects = isConnectProjects || isSiteManagementProjects;
+  const isAdminPortal = product.id === 'admin-portal';
   const [expanded, setExpanded] = useState(
     () => typeof window !== 'undefined' && window.innerWidth >= PUSH_LAYOUT_MIN_PX,
   );
@@ -65,7 +68,7 @@ export function AppShell() {
   }, []);
 
   useLayoutEffect(() => {
-    if (!isConnectProjects) {
+    if (!isFullBleedProjects && !isAdminPortal) {
       return;
     }
 
@@ -75,7 +78,7 @@ export function AppShell() {
     }
 
     main.style.marginLeft = '0';
-  }, [isConnectProjects]);
+  }, [isAdminPortal, isFullBleedProjects]);
 
   const railItems = useMemo<SideNavItem[]>(() => {
     const deviceItems = PRIMARY_NAV.map((item) => ({
@@ -99,12 +102,13 @@ export function AppShell() {
     <div className="app-shell">
       <AppNavbar
         isWide={isPush}
+        productId={product.id}
         productLabel={product.label}
-        showMainMenu={!isConnectProjects}
+        showMainMenu={!isFullBleedProjects}
         onToggleNav={handleToggleNav}
       />
       <div className="app-shell-body">
-        {isConnectProjects ? null : (
+        {isFullBleedProjects || isAdminPortal ? null : (
           <AppSideNav
             expanded={expanded}
             isPush={isPush}
@@ -122,9 +126,11 @@ export function AppShell() {
           className={
             isMap
               ? 'map-main outline-none'
-              : isConnectProjects
+              : isFullBleedProjects
                 ? 'connect-projects-main outline-none'
-                : 'flex flex-col gap-3 px-4 py-4 outline-none lg:px-6'
+                : isAdminPortal
+                  ? 'admin-portal-main outline-none'
+                  : 'flex flex-col gap-3 px-4 py-4 outline-none lg:px-6'
           }
           onClick={() => {
             if (!isPush && expanded) {

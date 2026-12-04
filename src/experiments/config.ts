@@ -70,6 +70,7 @@ export type ExperimentProducts = {
   worksmanager: ProductPrototype;
   connect: ConnectPrototype;
   'admin-portal': ProductPrototype;
+  '3d-viewer': ProductPrototype;
 };
 
 export const CONNECT_EDITIONS: readonly ConnectEdition[] = [
@@ -144,10 +145,12 @@ export const DEFAULT_SIDE_NAV: readonly NavItemId[] = [
   'firmware-updates',
 ];
 
-const OTHER_PRODUCTS = ['worksmanager', 'connect', 'admin-portal'] as const satisfies readonly Exclude<
-  ProductId,
-  'device-management'
->[];
+const OTHER_PRODUCTS = [
+  'worksmanager',
+  'connect',
+  'admin-portal',
+  '3d-viewer',
+] as const satisfies readonly Exclude<ProductId, 'device-management'>[];
 
 function catalogSideNav(productId: (typeof OTHER_PRODUCTS)[number]): string[] {
   const productNav = productById(productId).nav.map((item) => item.value);
@@ -210,6 +213,7 @@ export function createDefaultExperimentConfig(): ExperimentConfig {
       worksmanager: { sideNav: catalogSideNav('worksmanager') },
       connect: { edition: 'connect', sideNav: connectSideNavRecord() },
       'admin-portal': { sideNav: catalogSideNav('admin-portal') },
+      '3d-viewer': { sideNav: catalogSideNav('3d-viewer') },
     },
   };
 }
@@ -348,7 +352,15 @@ export function activeProductSideNav(config: ExperimentConfig, productId: Produc
     return connect.sideNav[connect.edition];
   }
 
+  if (productId === 'worksmanager') {
+    return config.products.connect.sideNav['site-management'];
+  }
+
   return config.products[productId].sideNav;
+}
+
+export function usesConnectProjectRailChecklist(productId: ProductId): boolean {
+  return productId === 'connect' || productId === 'worksmanager';
 }
 
 function productsFrom(record: Record<string, unknown>): ExperimentProducts {
@@ -370,12 +382,27 @@ function productsFrom(record: Record<string, unknown>): ExperimentProducts {
         nested && isRecord(nested['admin-portal']) ? nested['admin-portal'].sideNav : undefined,
       ),
     },
+    '3d-viewer': {
+      sideNav: productSideNavFrom(
+        '3d-viewer',
+        nested && isRecord(nested['3d-viewer']) ? nested['3d-viewer'].sideNav : undefined,
+      ),
+    },
   };
 }
 
 export function orderedProductSideNav(productId: ProductId, ids: readonly string[]): string[] {
   if (productId === 'device-management') {
     return orderedSideNav(ids);
+  }
+
+  if (productId === 'connect' || productId === 'worksmanager') {
+    const catalog = catalogSideNav('connect');
+    const known = new Set(catalog);
+    const selected = new Set(
+      ids.filter((id): id is string => typeof id === 'string' && known.has(id)),
+    );
+    return catalog.filter((id) => selected.has(id));
   }
 
   return productSideNavFrom(productId, ids);

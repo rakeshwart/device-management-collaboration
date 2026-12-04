@@ -1,0 +1,1 @@
+export { SiteManagementBrandLogo } from './ConnectProductBrandLogo';

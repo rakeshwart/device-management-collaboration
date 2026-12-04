@@ -44,12 +44,17 @@ export type Device = {
   name: string;
   model: string;
   description: string;
+  /** Active design label on project device lists (prototype). */
+  activeDesign?: string;
   category: DeviceCategory;
   serialNumber: string;
+  warrantyDate: string;
   currentFirmware: string;
   availableFirmware: string;
   lastUpdated: string;
   lastReported: string;
+  /** When lastReported is a relative label, used for table sort order. */
+  lastReportedSort?: number;
   remoteAccessStatus: RemoteAccessStatus;
   approximateLocation: string;
   latitude: string;
@@ -155,12 +160,15 @@ function loadDevices(): LoadedDevice[] {
         name: record.deviceName,
         model: record.deviceModel,
         description: record.description,
+        activeDesign: record.activeDesign,
         category: record.category,
         serialNumber: record.serialNumber,
+        warrantyDate: record.warrantyDate,
         currentFirmware: record.fieldSoftware,
         availableFirmware: record.availableFirmware,
         lastUpdated: record.lastReported,
         lastReported: record.lastReported,
+        lastReportedSort: record.lastReportedSort,
         remoteAccessStatus: record.remoteAccessStatus,
         approximateLocation: record.lastKnownLocation.label,
         latitude: String(record.lastKnownLocation.latitude),
@@ -187,6 +195,10 @@ export function devicesForProject(projectId: string): Device[] {
   return DEVICES.filter((device) =>
     device.projects.some((assignment) => assignment.projectId === projectId),
   );
+}
+
+export function deviceById(deviceId: string): Device | undefined {
+  return DEVICES.find((device) => device.id === deviceId);
 }
 
 export const INITIAL_GROUPS: DeviceGroup[] = CATEGORIES.map((category) => ({

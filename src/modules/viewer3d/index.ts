@@ -1,0 +1,1 @@
+export { Viewer3dPage } from './pages/Viewer3dPage';

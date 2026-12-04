@@ -4,11 +4,21 @@ import { useParams } from 'react-router-dom';
 import { ProjectDevicesPage } from '../../project-devices';
 import { connectSectionLabel, connectSettingsLabel } from '../nav';
 import { ProjectDetailsPage } from './ProjectDetailsPage';
+import { MixedFleetSettingsPage } from './MixedFleetSettingsPage';
+import { SiteConfigurationsPage } from './SiteConfigurationsPage';
 
 export function ConnectSectionPage() {
   const { projectId = '', section = '', setting = '' } = useParams();
   if (setting === 'project-details') {
     return <ProjectDetailsPage />;
+  }
+
+  if (setting === 'site-configurations') {
+    return <SiteConfigurationsPage />;
+  }
+
+  if (setting === 'mixed-fleet-settings') {
+    return <MixedFleetSettingsPage />;
   }
 
   if (section === 'devices') {

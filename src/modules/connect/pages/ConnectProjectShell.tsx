@@ -12,29 +12,33 @@ import {
 import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 
+import { AppProductEmblem } from '../../../components/layout/AppProductEmblem';
+import { SiteManagementBrandLogo } from '../../../components/layout/SiteManagementBrandLogo';
 import { NavIcon } from '../../../components/NavIcon';
 import { PrototypeConfig } from '../../../components/layout/PrototypeConfig';
 import { PROJECT_RECORDS } from '../../../data/projects';
 import { activeProductSideNav, personaById } from '../../../experiments/config';
 import { useExperiment } from '../../../experiments/ExperimentContext';
 import { usePageTitle } from '../../../hooks/usePageTitle';
-import { PRODUCTS, type ProductId } from '../../../products';
+import { navigateToProduct } from '../../../navigation/productNavigation';
+import { PRODUCTS, productById, type ProductId } from '../../../products';
 import {
   CONNECT_PROJECT_RAIL,
   connectDataPath,
+  connectProjectBase,
+  connectProjectsListPath,
   connectSectionPath,
   connectSettingsPath,
+  type ConnectPathProduct,
 } from '../nav';
 
-const PRODUCT_EMBLEM: Record<ProductId, LogoName> = {
-  'admin-portal': 'trimble',
-  connect: 'connect',
-  'device-management': 'trimble',
-  worksmanager: 'worksmanager',
-};
 
-function sectionFromPath(pathname: string, projectId: string): string {
-  const prefix = `/connect/${projectId}/`;
+function sectionFromPath(
+  pathname: string,
+  projectId: string,
+  product: ConnectPathProduct,
+): string {
+  const prefix = `${connectProjectBase(product, projectId)}/`;
   if (!pathname.startsWith(prefix)) {
     return '';
   }
@@ -68,12 +72,14 @@ function railHostHidden(event: CustomEvent<{ value?: string }>): boolean {
 
 const ConnectProjectRail = memo(function ConnectProjectRail({
   menuRef,
+  product,
   projectId,
   projectName,
   section,
   setting,
 }: {
   menuRef: RefObject<HTMLElement | null>;
+  product: ConnectPathProduct;
   projectId: string;
   projectName: string;
   section: string;
@@ -96,7 +102,7 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
         value="projects"
         onItemSelect={(event) => {
           if (event.detail?.value === 'projects') {
-            navigate('/connect/projects');
+            navigate(connectProjectsListPath(product));
           }
         }}
       >
@@ -123,8 +129,8 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
                   }
                   navigate(
                     explorer
-                      ? connectDataPath(projectId)
-                      : connectSectionPath(projectId, item.value),
+                      ? connectDataPath(projectId, product)
+                      : connectSectionPath(projectId, item.value, product),
                   );
                 }}
               >
@@ -147,7 +153,7 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
             value={item.value}
             onItemSelect={(event) => {
               if (!railHostHidden(event) && event.detail?.value === item.value) {
-                navigate(connectSectionPath(projectId, item.value));
+                navigate(connectSectionPath(projectId, item.value, product));
               }
             }}
           >
@@ -185,7 +191,7 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
                 onItemSelect={(event) => {
                   if (!railHostHidden(event) && event.detail?.value === item.value) {
                     setSettingsOpen(true);
-                    navigate(connectSettingsPath(projectId, item.value));
+                    navigate(connectSettingsPath(projectId, item.value, product));
                   }
                 }}
               >
@@ -199,8 +205,12 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
   );
 });
 
-function settingFromPath(pathname: string, projectId: string): string {
-  const prefix = `/connect/${projectId}/settings/`;
+function settingFromPath(
+  pathname: string,
+  projectId: string,
+  product: ConnectPathProduct,
+): string {
+  const prefix = `${connectProjectBase(product, projectId)}/settings/`;
   if (!pathname.startsWith(prefix)) {
     return '';
   }
@@ -208,18 +218,26 @@ function settingFromPath(pathname: string, projectId: string): string {
   return pathname.slice(prefix.length).split('/')[0] ?? '';
 }
 
-export function ConnectProjectShell() {
+type ConnectProjectShellProps = {
+  product: ConnectPathProduct;
+};
+
+export function ConnectProjectShell({ product }: ConnectProjectShellProps) {
+  const shellProductId: ProductId = product === 'worksmanager' ? 'worksmanager' : 'connect';
   const { projectId = '' } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const { config } = useExperiment();
   const project = PROJECT_RECORDS.find((record) => record.id === projectId) ?? null;
-  const section = sectionFromPath(location.pathname, projectId);
-  const setting = settingFromPath(location.pathname, projectId);
-  const checkedIds = activeProductSideNav(config, 'connect');
+  const section = sectionFromPath(location.pathname, projectId, product);
+  const setting = settingFromPath(location.pathname, projectId, product);
+  const checkedIds = activeProductSideNav(config, shellProductId);
   const menuRef = useRef<HTMLElement>(null);
   const userCard = personaById(config.persona).user;
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
+  const productLabel = productById(shellProductId).label;
+  const isSiteManagement = product === 'worksmanager';
+  const navbarLogo: LogoName = isSiteManagement ? 'trimble' : 'connect';
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
@@ -228,7 +246,7 @@ export function ConnectProjectShell() {
     }
     applyRailVisibility(menu, new Set(checkedIds));
   }, [checkedIds]);
-  usePageTitle(project?.name ?? 'Project not found', 'Trimble Connect');
+  usePageTitle(project?.name ?? 'Project not found', productLabel);
 
   if (!project) {
     return (
@@ -247,7 +265,7 @@ export function ConnectProjectShell() {
           color="primary"
           size="sm"
           variant="filled"
-          onButtonClick={() => navigate('/connect/projects')}
+          onButtonClick={() => navigate(connectProjectsListPath(product))}
         >
           All projects
         </ModusWcButton>
@@ -259,15 +277,15 @@ export function ConnectProjectShell() {
     <div className="connect-project-shell">
       <ModusWcNavbar
         appsMenuOpen={appsMenuOpen}
-        customClass="app-shell-navbar connect-project-navbar sticky top-0"
-        logoName="connect"
+        customClass={`app-shell-navbar connect-project-navbar sticky top-0${isSiteManagement ? ' connect-project-navbar--site-management' : ''}`}
+        logoName={navbarLogo}
         mainMenuOpen={false}
         userCard={userCard}
         visibility={{
           ai: false,
           apps: true,
           help: true,
-          logo: true,
+          logo: !isSiteManagement,
           mainMenu: true,
           notifications: false,
           search: true,
@@ -278,36 +296,39 @@ export function ConnectProjectShell() {
           setAppsMenuOpen(Boolean(event.detail));
         }}
       >
-        <div slot="start" className="connect-project-heading">
-          <ModusWcTypography label={project.name} size="md">
-            <span>{project.name}</span>
-          </ModusWcTypography>
-          <ModusWcIcon decorative name="expand_more" size="sm" />
+        <div slot="start" className="connect-project-start">
+          {isSiteManagement ? (
+            <div aria-label="Site Management" className="connect-site-management-logo">
+              <SiteManagementBrandLogo />
+            </div>
+          ) : null}
+          <div className="connect-project-heading">
+            <ModusWcTypography label={project.name} size="md">
+              <span>{project.name}</span>
+            </ModusWcTypography>
+            <ModusWcIcon decorative name="expand_more" size="sm" />
+          </div>
         </div>
         <div slot="center" hidden />
         <div slot="apps">
           <ModusWcPanel aria-label="Products" floating height="auto" width="fit-content">
             <div slot="body" className="app-product-grid">
-              {PRODUCTS.map((product) => (
+              {PRODUCTS.map((entry) => (
                 <ModusWcButton
-                  key={product.id}
-                  aria-current={product.id === 'connect' ? 'page' : undefined}
-                  aria-label={product.label}
+                  key={entry.id}
+                  aria-current={entry.id === shellProductId ? 'page' : undefined}
+                  aria-label={entry.label}
                   color="tertiary"
-                  disabled={product.id === 'worksmanager' || product.id === 'admin-portal'}
                   size="sm"
                   variant="borderless"
                   onButtonClick={() => {
-                    if (product.id === 'worksmanager' || product.id === 'admin-portal') {
-                      return;
-                    }
-                    navigate(product.homePath);
+                    navigateToProduct(navigate, entry.id, entry.homePath);
                     setAppsMenuOpen(false);
                   }}
                 >
                   <span className="app-product-tile">
-                    <ModusWcLogo alt="" emblem name={PRODUCT_EMBLEM[product.id]} />
-                    <ModusWcTypography size="sm" label={product.label} />
+                    <AppProductEmblem productId={entry.id} />
+                    <ModusWcTypography size="sm" label={entry.label} />
                   </span>
                 </ModusWcButton>
               ))}
@@ -322,6 +343,7 @@ export function ConnectProjectShell() {
         <aside className="connect-project-rail">
           <ConnectProjectRail
             menuRef={menuRef}
+            product={product}
             projectId={project.id}
             projectName={project.name}
             section={section}
@@ -334,4 +356,12 @@ export function ConnectProjectShell() {
       </div>
     </div>
   );
+}
+
+export function ConnectProjectShellRoute() {
+  return <ConnectProjectShell product="connect" />;
+}
+
+export function SiteManagementProjectShellRoute() {
+  return <ConnectProjectShell product="worksmanager" />;
 }

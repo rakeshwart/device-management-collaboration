@@ -20,6 +20,7 @@ import {
   MANAGE_PROJECTS_VARIANTS,
   PERSONAS,
   activeProductSideNav,
+  usesConnectProjectRailChecklist,
   type ConnectEditionId,
   type InventoryViewId,
   type ManageProjectsVariantId,
@@ -116,7 +117,7 @@ function checklistItems(productId: ProductId): ChecklistItem[] {
     value: item.value,
     label: item.label,
   }));
-  if (productId !== 'connect') {
+  if (!usesConnectProjectRailChecklist(productId)) {
     return productItems;
   }
 
@@ -128,6 +129,17 @@ function checklistItems(productId: ProductId): ChecklistItem[] {
       group: RAIL_GROUP_LABEL[item.group],
     })),
   ];
+}
+
+function SiteManagementEditionLabel() {
+  const label =
+    CONNECT_EDITIONS.find((item) => item.id === 'site-management')?.label ??
+    'Trimble Connect Site Management';
+  return (
+    <div className="prototype-config-edition prototype-config-edition-label">
+      <ModusWcTypography hierarchy="p" label={label} size="sm" weight="semibold" />
+    </div>
+  );
 }
 
 function ConnectEditionToggle({
@@ -168,6 +180,7 @@ function ProductSettingsPanel({ productId }: { productId: ProductId }) {
   const isDeviceManagement = productId === 'device-management';
   const sideNav = activeProductSideNav(config, productId);
   const navItems = checklistItems(productId);
+  const connectRailChecklist = usesConnectProjectRailChecklist(productId);
 
   const selectVariant = (variant: ManageProjectsVariantId) => (event: CustomEvent<InputEvent>) => {
     if (readChecked(event)) {
@@ -276,8 +289,8 @@ function ProductSettingsPanel({ productId }: { productId: ProductId }) {
       </fieldset>
       <ModusWcDivider />
       <fieldset className="prototype-config-group">
-        <legend className={productId === 'connect' ? 'prototype-config-nav-legend' : undefined}>
-          {productId === 'connect' ? (
+        <legend className={connectRailChecklist ? 'prototype-config-nav-legend' : undefined}>
+          {connectRailChecklist ? (
             <div className="prototype-config-nav-header">
               <div className="prototype-config-nav-heading">
                 <ModusWcTypography hierarchy="h3" label="Side navigation" size="sm" weight="semibold">
@@ -292,10 +305,14 @@ function ProductSettingsPanel({ productId }: { productId: ProductId }) {
                   Checked items appear in this order.
                 </ModusWcTypography>
               </div>
-              <ConnectEditionToggle
-                edition={config.products.connect.edition}
-                onChange={setConnectEdition}
-              />
+              {productId === 'connect' ? (
+                <ConnectEditionToggle
+                  edition={config.products.connect.edition}
+                  onChange={setConnectEdition}
+                />
+              ) : (
+                <SiteManagementEditionLabel />
+              )}
             </div>
           ) : (
             <ModusWcTypography hierarchy="h3" label="Side navigation" size="sm" weight="semibold">
@@ -303,7 +320,7 @@ function ProductSettingsPanel({ productId }: { productId: ProductId }) {
             </ModusWcTypography>
           )}
         </legend>
-        {productId === 'connect' ? null : (
+        {connectRailChecklist ? null : (
           <ModusWcTypography
             customClass="app-muted"
             hierarchy="p"
@@ -313,7 +330,7 @@ function ProductSettingsPanel({ productId }: { productId: ProductId }) {
             Checked items appear in this order.
           </ModusWcTypography>
         )}
-        {productId === 'connect' ? (
+        {connectRailChecklist ? (
           <div className="prototype-config-nav-columns">
             <div className="prototype-config-nav-column">
               <SideNavChecklist

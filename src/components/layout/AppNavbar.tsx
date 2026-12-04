@@ -1,7 +1,5 @@
-import type { LogoName } from '@trimble-oss/moduswebcomponents';
 import {
   ModusWcButton,
-  ModusWcLogo,
   ModusWcNavbar,
   ModusWcPanel,
   ModusWcTypography,
@@ -11,18 +9,15 @@ import { useNavigate } from 'react-router-dom';
 
 import { personaById } from '../../experiments/config';
 import { useExperiment } from '../../experiments/ExperimentContext';
+import { navigateToProduct } from '../../navigation/productNavigation';
 import { PRODUCTS, type ProductId } from '../../products';
+import { AppProductEmblem } from './AppProductEmblem';
+import { SiteManagementBrandLogo } from './SiteManagementBrandLogo';
 import { PrototypeConfig } from './PrototypeConfig';
-
-const PRODUCT_EMBLEM: Record<ProductId, LogoName> = {
-  'admin-portal': 'trimble',
-  connect: 'connect',
-  'device-management': 'trimble',
-  worksmanager: 'worksmanager',
-};
 
 type AppNavbarProps = {
   isWide: boolean;
+  productId: ProductId;
   productLabel: string;
   showMainMenu?: boolean;
   onToggleNav: () => void;
@@ -30,10 +25,12 @@ type AppNavbarProps = {
 
 export function AppNavbar({
   isWide,
+  productId,
   productLabel,
   showMainMenu = true,
   onToggleNav,
 }: AppNavbarProps) {
+  const isSiteManagement = productId === 'worksmanager';
   const navigate = useNavigate();
   const { config } = useExperiment();
   const userCard = personaById(config.persona).user;
@@ -42,7 +39,7 @@ export function AppNavbar({
   return (
     <ModusWcNavbar
       appsMenuOpen={appsMenuOpen}
-      customClass="app-shell-navbar sticky top-0"
+      customClass={`app-shell-navbar sticky top-0${isSiteManagement ? ' app-shell-navbar--site-management' : ''}`}
       logoName="trimble"
       mainMenuOpen={false}
       userCard={userCard}
@@ -50,7 +47,7 @@ export function AppNavbar({
         ai: isWide,
         apps: true,
         help: isWide,
-        logo: true,
+        logo: !isSiteManagement,
         mainMenu: showMainMenu,
         notifications: isWide,
         search: isWide,
@@ -65,7 +62,11 @@ export function AppNavbar({
       }}
     >
       <div slot="start" className="flex min-w-0 items-center">
-        <ModusWcTypography size="md" weight="semibold" label={productLabel} />
+        {isSiteManagement ? (
+          <SiteManagementBrandLogo />
+        ) : (
+          <ModusWcTypography size="md" weight="semibold" label={productLabel} />
+        )}
       </div>
       <div slot="center" hidden />
       <div slot="notifications">
@@ -90,23 +91,15 @@ export function AppNavbar({
                   aria-current={current ? 'page' : undefined}
                   aria-label={product.label}
                   color="tertiary"
-                  disabled={product.id === 'worksmanager' || product.id === 'admin-portal'}
                   size="sm"
                   variant="borderless"
                   onButtonClick={() => {
-                    if (product.id === 'worksmanager' || product.id === 'admin-portal') {
-                      return;
-                    }
-                    navigate(product.homePath);
+                    navigateToProduct(navigate, product.id, product.homePath);
                     setAppsMenuOpen(false);
                   }}
                 >
                   <span className="app-product-tile">
-                    <ModusWcLogo
-                      alt=""
-                      emblem
-                      name={PRODUCT_EMBLEM[product.id]}
-                    />
+                    <AppProductEmblem productId={product.id} />
                     <ModusWcTypography size="sm" label={product.label} />
                   </span>
                 </ModusWcButton>

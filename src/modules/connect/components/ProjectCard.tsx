@@ -2,7 +2,7 @@ import { ModusWcButton, ModusWcIcon, ModusWcTypography } from '@trimble-oss/modu
 import { Link } from 'react-router-dom';
 
 import type { ProjectRecord } from '../../../data/projects';
-import { connectDataPath } from '../nav';
+import { connectDataPath, type ConnectPathProduct } from '../nav';
 
 /** Shared Connect placeholder. It is not a project photo, so the card shows the helmet. */
 const PLACEHOLDER_THUMBNAIL = 'https://resources.connect.trimble.com/thumb/project.png';
@@ -17,15 +17,16 @@ function thumbnailSrc(thumbnail: string): string | null {
 }
 
 type ProjectCardProps = {
+  product?: ConnectPathProduct;
   project: ProjectRecord;
 };
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ product = 'connect', project }: ProjectCardProps) {
   const image = thumbnailSrc(project.thumbnail);
 
   return (
     <article className="connect-project-card">
-      <Link className="connect-project-card-link" to={connectDataPath(project.id)}>
+      <Link className="connect-project-card-link" to={connectDataPath(project.id, product)}>
         <span className="connect-project-card-media">
           {image ? (
             <img alt="" className="connect-project-card-image" src={image} />

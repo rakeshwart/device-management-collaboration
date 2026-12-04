@@ -8,9 +8,10 @@ import { ExperimentProvider } from './experiments/ExperimentContext';
 import { AdminUsersPage } from './modules/admin-portal';
 import {
   ConnectDataPage,
-  ConnectProjectShell,
+  ConnectProjectShellRoute,
   ConnectProjectsPage,
   ConnectSectionPage,
+  SiteManagementProjectShellRoute,
 } from './modules/connect';
 import {
   AssetDetailsPage,
@@ -26,7 +27,8 @@ import {
   deviceDetailsPath,
   dmSectionPath,
 } from './modules/device-management/paths';
-import { WorksManagerDevicesPage, WorksManagerProjectsPage } from './modules/worksmanager';
+import { Viewer3dPage } from './modules/viewer3d';
+import { WorksManagerProjectsPage } from './modules/worksmanager';
 import { productThemeForPath } from './productTheme';
 
 function ProductTheme() {
@@ -96,10 +98,6 @@ export default function App() {
                 element={<Navigate to="/worksmanager/projects" replace />}
               />
               <Route path="/worksmanager/projects" element={<WorksManagerProjectsPage />} />
-              <Route
-                path="/worksmanager/projects/:projectId/devices"
-                element={<WorksManagerDevicesPage />}
-              />
 
               <Route path="/connect" element={<Navigate to="/connect/projects" replace />} />
               <Route path="/connect/projects" element={<ConnectProjectsPage />} />
@@ -112,7 +110,17 @@ export default function App() {
 
               <Route path="*" element={<Navigate to={DM_MAP_PATH} replace />} />
             </Route>
-            <Route path="/connect/:projectId" element={<ConnectProjectShell />}>
+            <Route path="/3d-viewer" element={<Viewer3dPage />} />
+            <Route path="/connect/:projectId" element={<ConnectProjectShellRoute />}>
+              <Route index element={<Navigate to="data" replace />} />
+              <Route path="data" element={<ConnectDataPage />} />
+              <Route path="settings/:setting" element={<ConnectSectionPage />} />
+              <Route path=":section" element={<ConnectSectionPage />} />
+            </Route>
+            <Route
+              path="/worksmanager/projects/:projectId"
+              element={<SiteManagementProjectShellRoute />}
+            >
               <Route index element={<Navigate to="data" replace />} />
               <Route path="data" element={<ConnectDataPage />} />
               <Route path="settings/:setting" element={<ConnectSectionPage />} />

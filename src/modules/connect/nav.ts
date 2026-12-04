@@ -136,14 +136,34 @@ export function connectSettingsLabel(setting: string): string | null {
   return CONNECT_SETTINGS_ITEMS.find((item) => item.value === setting)?.label ?? null;
 }
 
-export function connectSettingsPath(projectId: string, setting: string): string {
-  return `/connect/${projectId}/settings/${setting}`;
+export type ConnectPathProduct = 'connect' | 'worksmanager';
+
+export function connectProjectsListPath(product: ConnectPathProduct = 'connect'): string {
+  return product === 'connect' ? '/connect/projects' : '/worksmanager/projects';
 }
 
-export function connectSectionPath(projectId: string, section: string): string {
-  return `/connect/${projectId}/${section}`;
+export function connectProjectBase(product: ConnectPathProduct, projectId: string): string {
+  return product === 'connect'
+    ? `/connect/${projectId}`
+    : `/worksmanager/projects/${projectId}`;
 }
 
-export function connectDataPath(projectId: string): string {
-  return `/connect/${projectId}/data`;
+export function connectSettingsPath(
+  projectId: string,
+  setting: string,
+  product: ConnectPathProduct = 'connect',
+): string {
+  return `${connectProjectBase(product, projectId)}/settings/${setting}`;
+}
+
+export function connectSectionPath(
+  projectId: string,
+  section: string,
+  product: ConnectPathProduct = 'connect',
+): string {
+  return `${connectProjectBase(product, projectId)}/${section}`;
+}
+
+export function connectDataPath(projectId: string, product: ConnectPathProduct = 'connect'): string {
+  return `${connectProjectBase(product, projectId)}/data`;
 }

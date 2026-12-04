@@ -116,6 +116,24 @@ export function ExperimentProvider({ children }: { children: ReactNode }) {
         return next;
       }
 
+      if (productId === 'worksmanager') {
+        const next: ExperimentConfig = {
+          ...current,
+          products: {
+            ...current.products,
+            connect: {
+              ...current.products.connect,
+              sideNav: {
+                ...current.products.connect.sideNav,
+                'site-management': ordered,
+              },
+            },
+          },
+        };
+        saveExperimentConfig(next);
+        return next;
+      }
+
       const product = current.products[productId];
       const next: ExperimentConfig = {
         ...current,

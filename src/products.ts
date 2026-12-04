@@ -1,6 +1,11 @@
 import type { NavIconSource } from './modules/device-management/nav';
 
-export type ProductId = 'worksmanager' | 'device-management' | 'connect' | 'admin-portal';
+export type ProductId =
+  | 'worksmanager'
+  | 'device-management'
+  | 'connect'
+  | 'admin-portal'
+  | '3d-viewer';
 
 export type ProductNavItem = {
   path: string;
@@ -21,7 +26,7 @@ export type ProductDefinition = {
 export const PRODUCTS: readonly ProductDefinition[] = [
   {
     id: 'worksmanager',
-    label: 'WorksManager',
+    label: 'Sitemanagement',
     pathPrefix: '/worksmanager',
     homePath: '/worksmanager/projects',
     nav: [
@@ -30,7 +35,7 @@ export const PRODUCTS: readonly ProductDefinition[] = [
         value: 'projects',
         label: 'Projects',
         icon: { type: 'modus', name: 'folder_project' },
-        description: 'WorksManager projects will appear here.',
+        description: 'Sitemanagement projects will appear here.',
       },
     ],
   },
@@ -59,7 +64,7 @@ export const PRODUCTS: readonly ProductDefinition[] = [
   },
   {
     id: 'admin-portal',
-    label: 'Admin Portal',
+    label: 'Admin Console',
     pathPrefix: '/admin-portal',
     homePath: '/admin-portal/account/users',
     nav: [
@@ -69,6 +74,21 @@ export const PRODUCTS: readonly ProductDefinition[] = [
         label: 'Users',
         icon: { type: 'modus', name: 'people_group' },
         description: 'Account users will appear here.',
+      },
+    ],
+  },
+  {
+    id: '3d-viewer',
+    label: '3D Viewer',
+    pathPrefix: '/3d-viewer',
+    homePath: '/3d-viewer',
+    nav: [
+      {
+        path: '/3d-viewer',
+        value: 'viewer',
+        label: 'Viewer',
+        icon: { type: 'modus', name: '3d_terrain' },
+        description: '3D model and site viewing.',
       },
     ],
   },

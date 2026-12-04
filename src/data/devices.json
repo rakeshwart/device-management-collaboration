@@ -163,10 +163,6 @@
         "active": true
       },
       {
-        "projectId": "wuhrHCBI7X4",
-        "active": false
-      },
-      {
         "projectId": "oP2qR3sT4uV",
         "active": false
       }
@@ -369,10 +365,6 @@
       },
       {
         "projectId": "k7NpQ2mLx9A",
-        "active": false
-      },
-      {
-        "projectId": "wuhrHCBI7X4",
         "active": false
       }
     ],
@@ -963,10 +955,6 @@
     "serverLocation": "northAmerica",
     "projects": [
       {
-        "projectId": "wuhrHCBI7X4",
-        "active": false
-      },
-      {
         "projectId": "yZ6aB7cD8eF",
         "active": true
       }
@@ -974,5 +962,386 @@
     "battery": "46%",
     "signal": "Connected",
     "updateFrequency": "15 min"
+  },
+  {
+    "deviceId": "g1K7w32007TnZ",
+    "deviceModel": "CAT-320-07",
+    "category": "Machine control",
+    "serialNumber": "CAT320071001",
+    "accountName": "TRIMBLE CEC",
+    "description": "Password: 320ngh",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "TNZ 320-07",
+    "isShared": false,
+    "lastReported": "a day ago",
+    "lastReportedSort": 1764763200000,
+    "activeDesign": "New Level 22.TNZ 320-07",
+    "fieldSoftware": "5.2.1",
+    "availableFirmware": "5.2.1",
+    "warrantyDate": "Aug 10, 2028",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.5132,
+      "longitude": 172.4385
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
+  },
+  {
+    "deviceId": "h2L8x323F1087",
+    "deviceModel": "CAT-323F",
+    "category": "Machine control",
+    "serialNumber": "CAT323F1087001",
+    "accountName": "TRIMBLE CEC",
+    "description": "Password: 323fgs520",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "323F MP1087",
+    "isShared": false,
+    "lastReported": "a day ago",
+    "lastReportedSort": 1764763200000,
+    "fieldSoftware": "5.2.1",
+    "availableFirmware": "5.2.1",
+    "warrantyDate": "Sep 3, 2028",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.5134,
+      "longitude": 172.4388
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
+  },
+  {
+    "deviceId": "i3M9yRanger5Ct",
+    "deviceModel": "CTCT-Ranger5",
+    "category": "Data collectors",
+    "serialNumber": "RNG5185102001",
+    "accountName": "TRIMBLE CEC",
+    "description": "PW = Ranger5",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "CTCT Ranger5",
+    "isShared": false,
+    "lastReported": "2 days ago",
+    "lastReportedSort": 1764676800000,
+    "activeDesign": "No Design Selected",
+    "fieldSoftware": "1.0.19301.215",
+    "availableFirmware": "1.0.19301.215",
+    "warrantyDate": "Jan 14, 2028",
+    "connectivity": "on",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "available",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.513,
+      "longitude": 172.439
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "54%",
+    "signal": "Connected",
+    "updateFrequency": "15 min"
+  },
+  {
+    "deviceId": "j4N0zD5Lgp17A",
+    "deviceModel": "CAT-D5-LGP",
+    "category": "Machine control",
+    "serialNumber": "CATD5LGP17001",
+    "accountName": "TRIMBLE CEC",
+    "description": "D5 LGP 17A - PW = R2D2",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "D5 LGP",
+    "isShared": false,
+    "lastReported": "7 days ago",
+    "lastReportedSort": 1764158400000,
+    "activeDesign": "Kettlewell Eastend Design 22.10.19.V05",
+    "fieldSoftware": "5.2.1",
+    "availableFirmware": "5.2.1",
+    "warrantyDate": "Mar 22, 2029",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive east",
+      "latitude": -43.5129,
+      "longitude": 172.4402
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
+  },
+  {
+    "deviceId": "k5O1a160M3TnZ",
+    "deviceModel": "CAT-160M3",
+    "category": "Machine control",
+    "serialNumber": "CAT160M30001",
+    "accountName": "TRIMBLE CEC",
+    "description": "Password - cat160",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "TNZ 160M3",
+    "isShared": false,
+    "lastReported": "7 days ago",
+    "lastReportedSort": 1764158400000,
+    "fieldSoftware": "5.1.2",
+    "availableFirmware": "5.1.2",
+    "warrantyDate": "Jul 8, 2028",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.514,
+      "longitude": 172.4379
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
+  },
+  {
+    "deviceId": "l6P2bD5MWasc",
+    "deviceModel": "CAT-D5M",
+    "category": "Machine control",
+    "serialNumber": "CATD5MWASC001",
+    "accountName": "TRIMBLE CEC",
+    "description": "TNZ CAT D5M",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "D5M Wascally",
+    "isShared": false,
+    "lastReported": "17 days ago",
+    "lastReportedSort": 1763294400000,
+    "activeDesign": "New Level 1.D5M Wascally",
+    "fieldSoftware": "5.2.1",
+    "availableFirmware": "5.2.1",
+    "warrantyDate": "Nov 2, 2028",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.5136,
+      "longitude": 172.4382
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
+  },
+  {
+    "deviceId": "m7Q3c320Gs520",
+    "deviceModel": "CAT-320-GS520",
+    "category": "Machine control",
+    "serialNumber": "CAT320GS52001",
+    "accountName": "TRIMBLE CEC",
+    "description": "password: 320gs520",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "320 GS520",
+    "isShared": false,
+    "lastReported": "4 months ago",
+    "lastReportedSort": 1754337600000,
+    "fieldSoftware": "5.0.4",
+    "availableFirmware": "5.2.1",
+    "warrantyDate": "Apr 18, 2027",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.5131,
+      "longitude": 172.4392
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
+  },
+  {
+    "deviceId": "n8R4d312CGs520",
+    "deviceModel": "CAT-312C-GS520",
+    "category": "Machine control",
+    "serialNumber": "CAT312CGS52001",
+    "accountName": "TRIMBLE CEC",
+    "description": "Password: cat312",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "312C GS520",
+    "isShared": false,
+    "lastReported": "6 months ago",
+    "lastReportedSort": 1749096000000,
+    "fieldSoftware": "5.0.4",
+    "availableFirmware": "5.2.1",
+    "warrantyDate": "Feb 6, 2027",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.5138,
+      "longitude": 172.438
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
+  },
+  {
+    "deviceId": "o9S5eTsc5Kett",
+    "deviceModel": "TSC5",
+    "category": "Data collectors",
+    "serialNumber": "JAJ234710027",
+    "accountName": "TRIMBLE CEC",
+    "description": "TSC5 JAJ234710027",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "TSC5",
+    "isShared": false,
+    "lastReported": "6 months ago",
+    "lastReportedSort": 1749096000000,
+    "activeDesign": "Kettlewell Drive_TBCsync.V04",
+    "fieldSoftware": "4.2.1",
+    "availableFirmware": "4.2.1",
+    "warrantyDate": "Oct 19, 2027",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.5128,
+      "longitude": 172.4376
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
+  },
+  {
+    "deviceId": "p0T6fCs533Scom",
+    "deviceModel": "CAT-CS533E",
+    "category": "Machine control",
+    "serialNumber": "CATCS533E001",
+    "accountName": "TRIMBLE CEC",
+    "description": "TNZ CAT CS533E",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "CS533E SCOM",
+    "isShared": false,
+    "lastReported": "6 months ago",
+    "lastReportedSort": 1749096000000,
+    "activeDesign": "Full Site (Kettlewell Drive 171219) Earthworks.V03",
+    "fieldSoftware": "5.1.2",
+    "availableFirmware": "5.2.1",
+    "warrantyDate": "Dec 1, 2028",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.5142,
+      "longitude": 172.4395
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
+  },
+  {
+    "deviceId": "q1U7gCat12HTnz",
+    "deviceModel": "CAT-12H",
+    "category": "Machine control",
+    "serialNumber": "CAT12HTNZ001",
+    "accountName": "TRIMBLE CEC",
+    "description": "TNZ CAT 12H",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "TNZ CAT 12H",
+    "isShared": false,
+    "lastReported": "7 months ago",
+    "lastReportedSort": 1746504000000,
+    "activeDesign": "Level - Middle of site.TNZ CAT 12H",
+    "fieldSoftware": "5.1.2",
+    "availableFirmware": "5.2.1",
+    "warrantyDate": "May 30, 2028",
+    "connectivity": "off",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "offline",
+    "lastKnownLocation": {
+      "label": "Kettlewell Drive",
+      "latitude": -43.5135,
+      "longitude": 172.4408
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      }
+    ],
+    "battery": "0%",
+    "signal": "Offline",
+    "updateFrequency": "60 min"
   }
 ]

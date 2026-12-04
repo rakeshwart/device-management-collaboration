@@ -7,56 +7,20 @@ import {
   ModusWcTextInput,
   ModusWcTypography,
 } from '@trimble-oss/moduswebcomponents-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import baseStationIcon from '../../assets/custom-icons/basestation-blue.svg';
-import drillingIcon from '../../assets/custom-icons/drilling_blue.svg';
-import earthworksIcon from '../../assets/custom-icons/ec520-blue.svg';
-import excavatorIcon from '../../assets/custom-icons/excavator_blue.svg';
-import graderIcon from '../../assets/custom-icons/grader-blue.svg';
-import roverIcon from '../../assets/custom-icons/rover_blue.svg';
-import tabletIcon from '../../assets/custom-icons/tablet_blue.svg';
-import controllerIcon from '../../assets/custom-icons/tsc3-blue.svg';
 import {
+  deviceById,
   devicesForProject,
   type DeviceCategory,
   type RemoteAccessStatus,
 } from '../../data/devices';
+import { ProjectDeviceDetailsPanel } from './ProjectDeviceDetailsPanel';
+import { projectDeviceEquipmentIcon } from './projectDeviceEquipmentIcon';
 import { PROJECT_RECORDS } from '../../data/projects';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { connectDataPath } from '../connect/nav';
-
-const MODEL_ICONS: Record<string, string> = {
-  Alloy: baseStationIcon,
-  'BX992-X': roverIcon,
-  CB430: graderIcon,
-  CB450: graderIcon,
-  CB460: graderIcon,
-  CD700: graderIcon,
-  EC520: earthworksIcon,
-  'EC520-W': earthworksIcon,
-  EM: tabletIcon,
-  Mobile: tabletIcon,
-  R12i: roverIcon,
-  R750: baseStationIcon,
-  'R750-2': baseStationIcon,
-  R780: roverIcon,
-  'R780-2': roverIcon,
-  R980: roverIcon,
-  Tablet: tabletIcon,
-  TSC3: controllerIcon,
-  TSC7: controllerIcon,
-  VERSO: drillingIcon,
-};
-
-const CATEGORY_ICONS: Record<DeviceCategory, string> = {
-  'Additional GNSS and surveying equipment': roverIcon,
-  'Data collectors': tabletIcon,
-  'GNSS receivers and smart antennas': roverIcon,
-  Groundworks: drillingIcon,
-  'Machine control': excavatorIcon,
-};
 
 type ProjectProduct = 'connect' | 'worksmanager';
 
@@ -74,17 +38,13 @@ type ProjectDeviceRow = {
 
 const PRODUCT_LABEL: Record<ProjectProduct, string> = {
   connect: 'Trimble Connect',
-  worksmanager: 'WorksManager',
+  worksmanager: 'Sitemanagement',
 };
 
 const PROJECTS_PATH: Record<ProjectProduct, string> = {
   connect: '/connect/projects',
   worksmanager: '/worksmanager/projects',
 };
-
-function equipmentIcon(model: string, category: DeviceCategory): string {
-  return MODEL_ICONS[model] ?? CATEGORY_ICONS[category];
-}
 
 function reportedAt(value: string): number {
   const parsed = Date.parse(value);
@@ -104,6 +64,35 @@ function isProjectDeviceRow(row: unknown): row is ProjectDeviceRow {
   return typeof row === 'object' && row != null && 'name' in row && 'model' in row;
 }
 
+type RemoteIconTone = 'grey' | 'yellow' | 'green';
+
+function remoteIconTone(status: RemoteAccessStatus): RemoteIconTone {
+  switch (status) {
+    case 'available':
+      return 'yellow';
+    case 'needsRegistration':
+    case 'needsUpgrade':
+      return 'green';
+    default:
+      return 'grey';
+  }
+}
+
+function remoteAriaLabel(status: RemoteAccessStatus): string {
+  switch (status) {
+    case 'available':
+      return 'Remote access available';
+    case 'needsRegistration':
+      return 'Remote access needs registration';
+    case 'needsUpgrade':
+      return 'Remote access needs upgrade';
+    case 'offline':
+      return 'Remote access offline';
+    default:
+      return 'Remote access not available';
+  }
+}
+
 function renderDeviceName(_value: unknown, row: unknown): HTMLElement {
   const wrap = document.createElement('span');
   wrap.className = 'project-devices-name';
@@ -113,7 +102,7 @@ function renderDeviceName(_value: unknown, row: unknown): HTMLElement {
 
   const icon = document.createElement('img');
   icon.alt = '';
-  icon.src = equipmentIcon(row.model, row.category);
+  icon.src = projectDeviceEquipmentIcon(row.model, row.category);
   icon.width = 24;
   icon.height = 24;
 
@@ -129,19 +118,19 @@ function renderLastReported(_value: unknown, row: unknown): string {
 }
 
 function renderRemote(_value: unknown, row: unknown): HTMLElement {
-  const available = isProjectDeviceRow(row) && row.remoteAccessStatus === 'available';
   const wrap = document.createElement('span');
-  wrap.className = available ? 'project-devices-remote-available' : 'project-devices-remote';
-  wrap.setAttribute('role', 'img');
-  wrap.setAttribute(
-    'aria-label',
-    available ? 'Remote access available' : 'Remote access unavailable',
-  );
+  if (!isProjectDeviceRow(row)) {
+    return wrap;
+  }
 
-  const icon = document.createElement('modus-wc-icon');
-  icon.setAttribute('decorative', '');
-  icon.setAttribute('name', 'screen');
-  icon.setAttribute('size', 'sm');
+  const tone = remoteIconTone(row.remoteAccessStatus);
+  wrap.className = `project-devices-remote project-devices-remote--${tone}`;
+  wrap.setAttribute('role', 'img');
+  wrap.setAttribute('aria-label', remoteAriaLabel(row.remoteAccessStatus));
+
+  const icon = document.createElement('span');
+  icon.className = 'project-devices-remote-icon';
+  icon.setAttribute('aria-hidden', 'true');
   wrap.append(icon);
   return wrap;
 }
@@ -187,7 +176,29 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
   const navigate = useNavigate();
   const project = PROJECT_RECORDS.find((record) => record.id === projectId) ?? null;
   const [query, setQuery] = useState('');
+  const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
+  const [pushTarget, setPushTarget] = useState<HTMLElement | null>(null);
+  const bindPushTarget = useCallback((node: HTMLDivElement | null) => {
+    setPushTarget(node);
+  }, []);
   const appName = PRODUCT_LABEL[product];
+
+  useEffect(() => {
+    setSelectedDeviceId(null);
+  }, [projectId]);
+
+  useEffect(() => {
+    if (selectedDeviceId || !pushTarget) {
+      return;
+    }
+
+    pushTarget.classList.remove('modus-wc-utility-panel-pushed', 'modus-wc-utility-panel-push-target');
+  }, [selectedDeviceId, pushTarget]);
+
+  const selectedDevice = useMemo(
+    () => (selectedDeviceId ? (deviceById(selectedDeviceId) ?? null) : null),
+    [selectedDeviceId],
+  );
 
   usePageTitle(project ? 'Devices' : 'Project not found', appName);
 
@@ -223,9 +234,9 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
         id: device.id,
         name: device.name,
         description: device.description,
-        activeDesign: '—',
+        activeDesign: device.activeDesign?.trim() ? device.activeDesign : '—',
         lastReported: device.lastReported,
-        lastReportedAt: reportedAt(device.lastReported),
+        lastReportedAt: device.lastReportedSort ?? reportedAt(device.lastReported),
         model: device.model,
         category: device.category,
         remoteAccessStatus: device.remoteAccessStatus,
@@ -252,84 +263,107 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
 
   return (
     <div className="project-devices">
-      <div
-        className="contents"
-        onClickCapture={(event) => {
-          const link = (event.target as Element).closest('a[href]');
-          if (
-            !link ||
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-          ) {
-            return;
-          }
+      <div className="project-devices-stage">
+        <div ref={bindPushTarget} className="project-devices-push-target">
+          <div
+            className="contents"
+            onClickCapture={(event) => {
+              const link = (event.target as Element).closest('a[href]');
+              if (
+                !link ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              ) {
+                return;
+              }
 
-          event.preventDefault();
-          const href = link.getAttribute('href');
-          if (href) {
-            navigate(href);
-          }
-        }}
-      >
-        <ModusWcBreadcrumbs aria-label="Page path" items={crumbs} size="sm" />
-      </div>
-      <div className="project-devices-header">
-        <div className="project-devices-title">
-          <ModusWcTypography hierarchy="h1" label="Devices" size="lg" weight="semibold">
-            <span>Devices</span>
-          </ModusWcTypography>
-          <div className="project-devices-search">
-            <ModusWcTextInput
-              aria-label="Search for a device"
-              includeClear
-              placeholder="Search for a device"
-              size="sm"
-              type="search"
-              value={query}
-              onClearClick={() => setQuery('')}
-              onInputChange={(event) => setQuery(readInputValue(event))}
+              event.preventDefault();
+              const href = link.getAttribute('href');
+              if (href) {
+                navigate(href);
+              }
+            }}
+          >
+            <ModusWcBreadcrumbs aria-label="Page path" items={crumbs} size="sm" />
+          </div>
+          <div className="project-devices-header">
+            <div className="project-devices-title">
+              <ModusWcTypography hierarchy="h1" label="Devices" size="lg" weight="semibold">
+                <span>Devices</span>
+              </ModusWcTypography>
+              <div className="project-devices-search">
+                <ModusWcTextInput
+                  aria-label="Search for a device"
+                  includeClear
+                  placeholder="Search for a device"
+                  size="sm"
+                  type="search"
+                  value={query}
+                  onClearClick={() => setQuery('')}
+                  onInputChange={(event) => setQuery(readInputValue(event))}
+                />
+              </div>
+            </div>
+            <div className="project-devices-toolbar">
+              <ModusWcButton
+                aria-label="Filter"
+                color="tertiary"
+                shape="square"
+                size="sm"
+                variant="borderless"
+              >
+                <ModusWcIcon decorative name="filter" size="xs" />
+              </ModusWcButton>
+              <ModusWcButton
+                aria-label="Columns"
+                color="tertiary"
+                shape="square"
+                size="sm"
+                variant="borderless"
+              >
+                <ModusWcIcon decorative name="columns" size="xs" />
+              </ModusWcButton>
+              <ModusWcButton
+                aria-label="Upload"
+                color="tertiary"
+                shape="square"
+                size="sm"
+                variant="borderless"
+              >
+                <ModusWcIcon decorative name="upload" size="xs" />
+              </ModusWcButton>
+              <ModusWcButton color="primary" size="sm" variant="filled">
+                <ModusWcIcon decorative name="add" size="xs" />
+                Add
+              </ModusWcButton>
+            </div>
+          </div>
+          <div className="project-devices-list">
+            <ModusWcTable
+              caption="Devices"
+              columns={COLUMNS}
+              data={rows}
+              hover
+              onRowClick={(event) => {
+                const id = event.detail?.row?.id;
+                if (typeof id === 'string') {
+                  setSelectedDeviceId(id);
+                }
+              }}
             />
           </div>
         </div>
-        <div className="project-devices-toolbar">
-          <ModusWcButton
-            aria-label="Filter"
-            color="tertiary"
-            shape="square"
-            size="sm"
-            variant="borderless"
-          >
-            <ModusWcIcon decorative name="filter" size="xs" />
-          </ModusWcButton>
-          <ModusWcButton
-            aria-label="Columns"
-            color="tertiary"
-            shape="square"
-            size="sm"
-            variant="borderless"
-          >
-            <ModusWcIcon decorative name="columns" size="xs" />
-          </ModusWcButton>
-          <ModusWcButton
-            aria-label="Upload"
-            color="tertiary"
-            shape="square"
-            size="sm"
-            variant="borderless"
-          >
-            <ModusWcIcon decorative name="upload" size="xs" />
-          </ModusWcButton>
-          <ModusWcButton color="primary" size="sm" variant="filled">
-            <ModusWcIcon decorative name="add" size="xs" />
-            Add
-          </ModusWcButton>
-        </div>
-      </div>
-      <div className="project-devices-list">
-        <ModusWcTable caption="Devices" columns={COLUMNS} data={rows} hover />
+        {selectedDevice ? (
+          <ProjectDeviceDetailsPanel
+            key={selectedDevice.id}
+            device={selectedDevice}
+            targetElement={pushTarget}
+            onClose={() => setSelectedDeviceId(null)}
+          />
+        ) : null}
       </div>
     </div>
   );

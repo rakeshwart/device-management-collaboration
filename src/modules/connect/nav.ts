@@ -12,13 +12,13 @@ export type ConnectRailItem = ConnectProjectNavItem & {
   group: ConnectRailGroup;
 };
 
-/** Project rail, in display order. Settings BCF Topics uses its own config id. */
+/** Project rail, in display order. Settings Topics uses its own config id. */
 export const CONNECT_PROJECT_RAIL: readonly ConnectRailItem[] = [
   { id: 'explorer', value: 'explorer', label: 'Explorer', icon: 'folder_open', group: 'data' },
   { id: 'views', value: 'views', label: 'Views', icon: 'window_views', group: 'data' },
   { id: 'releases', value: 'releases', label: 'Releases', icon: 'tag', group: 'data' },
   { id: 'activity', value: 'activity', label: 'Activity', icon: 'history', group: 'section' },
-  { id: 'bcf-topics', value: 'bcf-topics', label: 'BCF Topics', icon: 'comment', group: 'section' },
+  { id: 'bcf-topics', value: 'bcf-topics', label: 'Topics', icon: 'comment', group: 'section' },
   { id: 'shared-model', value: 'shared-model', label: 'Shared Model', icon: 'cube', group: 'section' },
   { id: 'field-data', value: 'field-data', label: 'Field Data', icon: 'map', group: 'section' },
   {
@@ -70,7 +70,7 @@ export const CONNECT_PROJECT_RAIL: readonly ConnectRailItem[] = [
   {
     id: 'settings-bcf-topics',
     value: 'bcf-topics',
-    label: 'BCF Topics',
+    label: 'Topics',
     icon: 'comment',
     group: 'settings',
   },
@@ -114,14 +114,14 @@ export const CONNECT_PROJECT_SECTIONS: readonly ConnectProjectNavItem[] = CONNEC
   (item) => item.group === 'section',
 ).map(railNavItem);
 
-/** Pages under Settings. BCF Topics also stays in the flat rail. */
+/** Pages under Settings. Topics also stays in the flat rail. */
 export const CONNECT_SETTINGS_ITEMS: readonly ConnectProjectNavItem[] = CONNECT_PROJECT_RAIL.filter(
   (item) => item.group === 'settings',
 ).map(railNavItem);
 
-/** Checklist label. The settings copy of BCF Topics is distinct from the section item. */
+/** Checklist label. The settings copy of Topics is distinct from the section item. */
 export function connectRailConfigLabel(item: ConnectRailItem): string {
-  return item.id === 'settings-bcf-topics' ? 'BCF Topics (Settings)' : item.label;
+  return item.id === 'settings-bcf-topics' ? 'Topics (Settings)' : item.label;
 }
 
 export function connectSectionLabel(section: string): string | null {

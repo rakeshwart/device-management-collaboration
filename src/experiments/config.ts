@@ -168,13 +168,15 @@ const CONNECT_OPTIONAL_RAIL_IDS = [
   'settings-mixed-fleet',
 ] as const;
 
+/** Hidden from Site Management rail and prototype checklist (Trimble Connect edition may still use). */
+export const SITE_MANAGEMENT_EXCLUDED_RAIL_IDS = ['field-data'] as const;
+
 const SITE_MANAGEMENT_SIDE_NAV = [
   'projects',
   'explorer',
   'views',
   'activity',
   'bcf-topics',
-  'field-data',
   'team',
   'devices',
   'settings-project-details',
@@ -182,6 +184,8 @@ const SITE_MANAGEMENT_SIDE_NAV = [
   'settings-mixed-fleet',
   'settings-units',
 ] as const;
+
+const siteManagementExcludedRail = new Set<string>(SITE_MANAGEMENT_EXCLUDED_RAIL_IDS);
 
 function connectDefaultSideNav(edition: ConnectEditionId): string[] {
   const catalog = catalogSideNav('connect');
@@ -306,7 +310,16 @@ function connectSideNavFrom(value: unknown, edition: ConnectEditionId): string[]
   const selected = new Set(
     value.filter((id): id is string => typeof id === 'string' && known.has(id)),
   );
-  return catalog.filter((id) => selected.has(id));
+  let ids = catalog.filter((id) => selected.has(id));
+
+  if (edition === 'site-management') {
+    if (ids.some((id) => siteManagementExcludedRail.has(id))) {
+      return fallback;
+    }
+    ids = ids.filter((id) => !siteManagementExcludedRail.has(id));
+  }
+
+  return ids;
 }
 
 function deviceManagementFrom(source: Record<string, unknown> | undefined): DeviceManagementPrototype {

@@ -19,6 +19,7 @@ import {
   INVENTORY_VIEWS,
   MANAGE_PROJECTS_VARIANTS,
   PERSONAS,
+  SITE_MANAGEMENT_EXCLUDED_RAIL_IDS,
   activeProductSideNav,
   usesConnectProjectRailChecklist,
   type ConnectEditionId,
@@ -121,9 +122,12 @@ function checklistItems(productId: ProductId): ChecklistItem[] {
     return productItems;
   }
 
+  const excluded =
+    productId === 'worksmanager' ? new Set<string>(SITE_MANAGEMENT_EXCLUDED_RAIL_IDS) : new Set<string>();
+
   return [
     ...productItems,
-    ...CONNECT_PROJECT_RAIL.map((item) => ({
+    ...CONNECT_PROJECT_RAIL.filter((item) => !excluded.has(item.id)).map((item) => ({
       value: item.id,
       label: connectRailConfigLabel(item),
       group: RAIL_GROUP_LABEL[item.group],

@@ -47,6 +47,25 @@ function isProjectLocation(value: string): value is ProjectLocation {
   return PROJECT_LOCATIONS.has(value as ProjectLocation);
 }
 
+export function projectBoundaryPositions(geometry: string): [number, number][] {
+  try {
+    const parsed: unknown = JSON.parse(geometry);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return parsed.filter(
+      (point): point is [number, number] =>
+        Array.isArray(point) &&
+        point.length >= 2 &&
+        typeof point[0] === 'number' &&
+        typeof point[1] === 'number',
+    );
+  } catch {
+    return [];
+  }
+}
+
 export const PROJECT_RECORDS: ProjectRecord[] = projectRecords.map((record) => {
   if (!isProjectLocation(record.location)) {
     throw new Error(`Unknown project location: ${record.location}`);

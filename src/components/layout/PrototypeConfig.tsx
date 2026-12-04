@@ -125,7 +125,9 @@ function checklistItems(productId: ProductId): ChecklistItem[] {
     ...productItems,
     ...CONNECT_PROJECT_RAIL.map((item) => ({
       value: item.id,
-      label: connectRailConfigLabel(item),
+      label: connectRailConfigLabel(item, {
+        siteManagementProduct: productId === 'worksmanager',
+      }),
       group: RAIL_GROUP_LABEL[item.group],
     })),
   ];

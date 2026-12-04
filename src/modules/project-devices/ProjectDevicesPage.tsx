@@ -17,8 +17,9 @@ import {
   type RemoteAccessStatus,
 } from '../../data/devices';
 import { ProjectDeviceDetailsPanel } from './ProjectDeviceDetailsPanel';
+import { ProjectDevicesMapView } from './ProjectDevicesMapView';
 import { projectDeviceEquipmentIcon } from './projectDeviceEquipmentIcon';
-import { PROJECT_RECORDS } from '../../data/projects';
+import { PROJECT_RECORDS, projectBoundaryPositions } from '../../data/projects';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { connectDataPath } from '../connect/nav';
 
@@ -167,6 +168,8 @@ const COLUMNS: ITableColumn[] = [
   },
 ];
 
+type ProjectDevicesView = 'list' | 'map';
+
 type ProjectDevicesPageProps = {
   product: ProjectProduct;
   projectId: string;
@@ -175,6 +178,7 @@ type ProjectDevicesPageProps = {
 export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPageProps) {
   const navigate = useNavigate();
   const project = PROJECT_RECORDS.find((record) => record.id === projectId) ?? null;
+  const [view, setView] = useState<ProjectDevicesView>('list');
   const [query, setQuery] = useState('');
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
   const [pushTarget, setPushTarget] = useState<HTMLElement | null>(null);
@@ -185,6 +189,7 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
 
   useEffect(() => {
     setSelectedDeviceId(null);
+    setView('list');
   }, [projectId]);
 
   useEffect(() => {
@@ -217,19 +222,22 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
     return items;
   }, [product, project]);
 
-  const rows = useMemo(() => {
+  const filteredDevices = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return devicesForProject(projectId)
-      .filter((device) => {
-        if (!needle) {
-          return true;
-        }
+    return devicesForProject(projectId).filter((device) => {
+      if (!needle) {
+        return true;
+      }
 
-        return (
-          device.name.toLowerCase().includes(needle) ||
-          device.description.toLowerCase().includes(needle)
-        );
-      })
+      return (
+        device.name.toLowerCase().includes(needle) ||
+        device.description.toLowerCase().includes(needle)
+      );
+    });
+  }, [projectId, query]);
+
+  const rows = useMemo(() => {
+    return filteredDevices
       .map((device) => ({
         id: device.id,
         name: device.name,
@@ -242,7 +250,16 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
         remoteAccessStatus: device.remoteAccessStatus,
       }))
       .sort((left, right) => right.lastReportedAt - left.lastReportedAt);
-  }, [projectId, query]);
+  }, [filteredDevices]);
+
+  const selectDevice = useCallback((deviceId: string) => {
+    setSelectedDeviceId(deviceId);
+  }, []);
+
+  const boundaryPositions = useMemo(
+    () => projectBoundaryPositions(project?.address.geometry ?? ''),
+    [project?.address.geometry],
+  );
 
   if (!project) {
     return (
@@ -309,6 +326,30 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
             </div>
             <div className="project-devices-toolbar">
               <ModusWcButton
+                aria-label="List view"
+                aria-pressed={view === 'list' ? 'true' : 'false'}
+                color="tertiary"
+                customClass="project-devices-view-toggle"
+                shape="square"
+                size="sm"
+                variant="borderless"
+                onButtonClick={() => setView('list')}
+              >
+                <ModusWcIcon decorative name="view_list" size="sm" />
+              </ModusWcButton>
+              <ModusWcButton
+                aria-label="Map view"
+                aria-pressed={view === 'map' ? 'true' : 'false'}
+                color="tertiary"
+                customClass="project-devices-view-toggle"
+                shape="square"
+                size="sm"
+                variant="borderless"
+                onButtonClick={() => setView('map')}
+              >
+                <ModusWcIcon decorative name="map" size="sm" />
+              </ModusWcButton>
+              <ModusWcButton
                 aria-label="Filter"
                 color="tertiary"
                 shape="square"
@@ -341,19 +382,32 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
               </ModusWcButton>
             </div>
           </div>
-          <div className="project-devices-list">
-            <ModusWcTable
-              caption="Devices"
-              columns={COLUMNS}
-              data={rows}
-              hover
-              onRowClick={(event) => {
-                const id = event.detail?.row?.id;
-                if (typeof id === 'string') {
-                  setSelectedDeviceId(id);
-                }
-              }}
-            />
+          <div className="project-devices-body">
+            {view === 'list' ? (
+              <div className="project-devices-list">
+                <ModusWcTable
+                  caption="Devices"
+                  columns={COLUMNS}
+                  data={rows}
+                  hover
+                  onRowClick={(event) => {
+                    const id = event.detail?.row?.id;
+                    if (typeof id === 'string') {
+                      selectDevice(id);
+                    }
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="project-devices-map-wrap">
+                <ProjectDevicesMapView
+                  boundaryPositions={boundaryPositions}
+                  devices={filteredDevices}
+                  selectedDeviceId={selectedDeviceId}
+                  onSelectDevice={selectDevice}
+                />
+              </div>
+            )}
           </div>
         </div>
         {selectedDevice ? (

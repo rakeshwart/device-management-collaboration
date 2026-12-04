@@ -7,7 +7,7 @@ const CONNECT_RAIL_IDS = CONNECT_PROJECT_RAIL.map((item) => item.id);
 const STORAGE_KEY = 'devicemanagement.prototype';
 
 /** Bump when persisted prototype settings need a one-time migration. */
-const EXPERIMENT_CONFIG_VERSION = 2;
+const EXPERIMENT_CONFIG_VERSION = 3;
 
 const SITE_MANAGEMENT_FIELD_DATA_RAIL_ID = 'field-data';
 
@@ -174,20 +174,14 @@ const CONNECT_OPTIONAL_RAIL_IDS = [
   'settings-mixed-fleet',
 ] as const;
 
+/** Default Site Management project rail: Data Explorer, Devices, Site Configuration only. */
 const SITE_MANAGEMENT_SIDE_NAV = [
   'projects',
   'explorer',
-  'views',
-  'activity',
-  'bcf-topics',
-  'team',
   'devices',
-  'settings-project-details',
   'settings-site-configurations',
-  'settings-mixed-fleet',
-  'settings-units',
 ] as const;
-// Field Data (`field-data`) is on the Site Management checklist but not listed here (unchecked by default).
+// Other rail ids (e.g. `field-data`, Topics, Settings children) stay on the checklist, unchecked by default.
 
 function connectDefaultSideNav(edition: ConnectEditionId): string[] {
   const catalog = catalogSideNav('connect');
@@ -438,6 +432,22 @@ function migrateExperimentConfig(config: ExperimentConfig): ExperimentConfig {
           sideNav: {
             ...next.products.connect.sideNav,
             'site-management': siteManagement,
+          },
+        },
+      },
+    };
+  }
+
+  if (version < 3) {
+    next = {
+      ...next,
+      products: {
+        ...next.products,
+        connect: {
+          ...next.products.connect,
+          sideNav: {
+            ...next.products.connect.sideNav,
+            'site-management': connectDefaultSideNav('site-management'),
           },
         },
       },

@@ -8,7 +8,7 @@ import {
   ModusWcPanel,
   ModusWcTypography,
 } from '@trimble-oss/moduswebcomponents-react';
-import { memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { AppProductEmblem } from '../../../components/layout/AppProductEmblem';
@@ -23,11 +23,16 @@ import { navigateToProduct } from '../../../navigation/productNavigation';
 import { PRODUCTS, productById, type ProductId } from '../../../products';
 import {
   CONNECT_PROJECT_RAIL,
+  SITE_MANAGEMENT_SITE_CONFIGURATION_RAIL_ID,
+  connectDataMenuLabel,
   connectDataPath,
   connectProjectBase,
   connectProjectsListPath,
   connectSectionPath,
   connectSettingsPath,
+  connectSiteConfigurationMenuLabel,
+  isSiteManagementSiteConfigurationTopLevel,
+  settingsRailItems,
   type ConnectPathProduct,
 } from '../nav';
 
@@ -47,18 +52,21 @@ function sectionFromPath(
 
 const DATA_ITEMS = CONNECT_PROJECT_RAIL.filter((item) => item.group === 'data');
 const SECTION_ITEMS = CONNECT_PROJECT_RAIL.filter((item) => item.group === 'section');
-const SETTINGS_ITEMS = CONNECT_PROJECT_RAIL.filter((item) => item.group === 'settings');
-
-function applyRailVisibility(menu: HTMLElement, checked: ReadonlySet<string>) {
+function applyRailVisibility(
+  menu: HTMLElement,
+  checked: ReadonlySet<string>,
+  product: ConnectPathProduct,
+) {
   menu.querySelectorAll<HTMLElement>('[data-rail-id]').forEach((item) => {
     const id = item.dataset.railId ?? '';
     item.classList.toggle('connect-rail-item-hidden', !checked.has(id));
   });
-  const showData = DATA_ITEMS.some((item) => checked.has(item.id));
-  const showSettings = SETTINGS_ITEMS.some((item) => checked.has(item.id));
+  const showDataSubmenu =
+    product !== 'worksmanager' && DATA_ITEMS.some((item) => checked.has(item.id));
+  const showSettings = settingsRailItems(product).some((item) => checked.has(item.id));
   menu
     .querySelector<HTMLElement>('[data-rail-group="data"]')
-    ?.classList.toggle('connect-rail-item-hidden', !showData);
+    ?.classList.toggle('connect-rail-item-hidden', !showDataSubmenu);
   menu
     .querySelector<HTMLElement>('[data-rail-group="settings"]')
     ?.classList.toggle('connect-rail-item-hidden', !showSettings);
@@ -87,11 +95,17 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
   const navigate = useNavigate();
   const [settingsOpen, setSettingsOpen] = useState(setting.length > 0);
 
+  const settingsMenuItems = settingsRailItems(product);
+  const siteConfigTopLevel = isSiteManagementSiteConfigurationTopLevel(product);
+  const siteConfigRailItem = CONNECT_PROJECT_RAIL.find(
+    (item) => item.id === SITE_MANAGEMENT_SITE_CONFIGURATION_RAIL_ID,
+  );
+
   useEffect(() => {
-    if (setting) {
+    if (setting && !(siteConfigTopLevel && setting === 'site-configurations')) {
       setSettingsOpen(true);
     }
-  }, [setting]);
+  }, [setting, siteConfigTopLevel]);
 
   return (
     <ModusWcMenu ref={menuRef} aria-label={projectName} size="md">
@@ -107,12 +121,25 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
       >
         <NavIcon icon={{ type: 'modus', name: 'arrow_back' }} />
       </ModusWcMenuItem>
-      <ModusWcMenuItem data-rail-group="data" hasSubmenu label="Data" size="md" value="data">
-        <NavIcon icon={{ type: 'modus', name: 'folder_closed' }} />
-        <ul className="modus-wc-menu-dropdown modus-wc-menu-dropdown-show">
-          {DATA_ITEMS.map((item) => {
-            const explorer = item.id === 'explorer';
-            const current = explorer ? section === 'data' : section === item.value;
+      {product === 'worksmanager' ? (
+        <>
+          <ModusWcMenuItem
+            customClass={section === 'data' ? 'connect-nav-current' : undefined}
+            data-rail-id="explorer"
+            label={connectDataMenuLabel(product)}
+            selected={section === 'data'}
+            size="md"
+            value="data"
+            onItemSelect={(event) => {
+              if (!railHostHidden(event) && event.detail?.value === 'data') {
+                navigate(connectDataPath(projectId, product));
+              }
+            }}
+          >
+            <NavIcon icon={{ type: 'modus', name: 'folder_open' }} />
+          </ModusWcMenuItem>
+          {DATA_ITEMS.filter((item) => item.id !== 'explorer').map((item) => {
+            const current = section === item.value;
             return (
               <ModusWcMenuItem
                 key={item.id}
@@ -123,41 +150,89 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
                 size="md"
                 value={item.value}
                 onItemSelect={(event) => {
-                  if (railHostHidden(event) || event.detail?.value !== item.value) {
-                    return;
+                  if (!railHostHidden(event) && event.detail?.value === item.value) {
+                    navigate(connectSectionPath(projectId, item.value, product));
                   }
-                  navigate(
-                    explorer
-                      ? connectDataPath(projectId, product)
-                      : connectSectionPath(projectId, item.value, product),
-                  );
                 }}
               >
                 <NavIcon icon={{ type: 'modus', name: item.icon }} />
               </ModusWcMenuItem>
             );
           })}
-        </ul>
-      </ModusWcMenuItem>
+        </>
+      ) : (
+        <ModusWcMenuItem data-rail-group="data" hasSubmenu label="Data" size="md" value="data">
+          <NavIcon icon={{ type: 'modus', name: 'folder_closed' }} />
+          <ul className="modus-wc-menu-dropdown modus-wc-menu-dropdown-show">
+            {DATA_ITEMS.map((item) => {
+              const explorer = item.id === 'explorer';
+              const current = explorer ? section === 'data' : section === item.value;
+              return (
+                <ModusWcMenuItem
+                  key={item.id}
+                  customClass={current ? 'connect-nav-current' : undefined}
+                  data-rail-id={item.id}
+                  label={item.label}
+                  selected={current}
+                  size="md"
+                  value={item.value}
+                  onItemSelect={(event) => {
+                    if (railHostHidden(event) || event.detail?.value !== item.value) {
+                      return;
+                    }
+                    navigate(
+                      explorer
+                        ? connectDataPath(projectId, product)
+                        : connectSectionPath(projectId, item.value, product),
+                    );
+                  }}
+                >
+                  <NavIcon icon={{ type: 'modus', name: item.icon }} />
+                </ModusWcMenuItem>
+              );
+            })}
+          </ul>
+        </ModusWcMenuItem>
+      )}
       {SECTION_ITEMS.map((item) => {
         const current = section === item.value;
         return (
-          <ModusWcMenuItem
-            key={item.id}
-            customClass={current ? 'connect-nav-current' : undefined}
-            data-rail-id={item.id}
-            label={item.label}
-            selected={current}
-            size="md"
-            value={item.value}
-            onItemSelect={(event) => {
-              if (!railHostHidden(event) && event.detail?.value === item.value) {
-                navigate(connectSectionPath(projectId, item.value, product));
-              }
-            }}
-          >
-            <NavIcon icon={{ type: 'modus', name: item.icon }} />
-          </ModusWcMenuItem>
+          <Fragment key={item.id}>
+            <ModusWcMenuItem
+              customClass={current ? 'connect-nav-current' : undefined}
+              data-rail-id={item.id}
+              label={item.label}
+              selected={current}
+              size="md"
+              value={item.value}
+              onItemSelect={(event) => {
+                if (!railHostHidden(event) && event.detail?.value === item.value) {
+                  navigate(connectSectionPath(projectId, item.value, product));
+                }
+              }}
+            >
+              <NavIcon icon={{ type: 'modus', name: item.icon }} />
+            </ModusWcMenuItem>
+            {siteConfigTopLevel && item.id === 'devices' && siteConfigRailItem ? (
+              <ModusWcMenuItem
+                customClass={
+                  setting === siteConfigRailItem.value ? 'connect-nav-current' : undefined
+                }
+                data-rail-id={siteConfigRailItem.id}
+                label={connectSiteConfigurationMenuLabel(product)}
+                selected={setting === siteConfigRailItem.value}
+                size="md"
+                value={siteConfigRailItem.value}
+                onItemSelect={(event) => {
+                  if (!railHostHidden(event) && event.detail?.value === siteConfigRailItem.value) {
+                    navigate(connectSettingsPath(projectId, siteConfigRailItem.value, product));
+                  }
+                }}
+              >
+                <NavIcon icon={{ type: 'modus', name: siteConfigRailItem.icon }} />
+              </ModusWcMenuItem>
+            ) : null}
+          </Fragment>
         );
       })}
       <ModusWcMenuItem data-rail-group="settings" hasSubmenu label="Settings" size="md" value="settings" onItemSelect={(event) => {
@@ -176,7 +251,7 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
               : 'modus-wc-menu-dropdown'
           }
         >
-          {SETTINGS_ITEMS.map((item) => {
+          {settingsMenuItems.map((item) => {
             const current = setting === item.value;
             return (
               <ModusWcMenuItem
@@ -243,8 +318,8 @@ export function ConnectProjectShell({ product }: ConnectProjectShellProps) {
     if (!menu) {
       return;
     }
-    applyRailVisibility(menu, new Set(checkedIds));
-  }, [checkedIds]);
+    applyRailVisibility(menu, new Set(checkedIds), product);
+  }, [checkedIds, product]);
   usePageTitle(project?.name ?? 'Project not found', productLabel);
 
   if (!project) {

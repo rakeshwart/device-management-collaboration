@@ -119,9 +119,44 @@ export const CONNECT_SETTINGS_ITEMS: readonly ConnectProjectNavItem[] = CONNECT_
   (item) => item.group === 'settings',
 ).map(railNavItem);
 
+export type ConnectPathProduct = 'connect' | 'worksmanager';
+
+export const SITE_MANAGEMENT_SITE_CONFIGURATION_RAIL_ID = 'settings-site-configurations';
+
 /** Checklist label. The settings copy of Topics is distinct from the section item. */
-export function connectRailConfigLabel(item: ConnectRailItem): string {
-  return item.id === 'settings-bcf-topics' ? 'Topics (Settings)' : item.label;
+export function connectRailConfigLabel(
+  item: ConnectRailItem,
+  options?: { siteManagementProduct?: boolean },
+): string {
+  if (item.id === 'settings-bcf-topics') {
+    return 'Topics (Settings)';
+  }
+  if (item.id === SITE_MANAGEMENT_SITE_CONFIGURATION_RAIL_ID && options?.siteManagementProduct) {
+    return 'Site Configuration';
+  }
+  return item.label;
+}
+
+export function connectDataMenuLabel(product: ConnectPathProduct): string {
+  return product === 'worksmanager' ? 'Data Explorer' : 'Data';
+}
+
+export function connectSiteConfigurationMenuLabel(product: ConnectPathProduct): string {
+  return product === 'worksmanager' ? 'Site Configuration' : 'Site Configurations';
+}
+
+export function isSiteManagementSiteConfigurationTopLevel(product: ConnectPathProduct): boolean {
+  return product === 'worksmanager';
+}
+
+export function settingsRailItems(product: ConnectPathProduct): readonly ConnectRailItem[] {
+  if (isSiteManagementSiteConfigurationTopLevel(product)) {
+    return CONNECT_PROJECT_RAIL.filter(
+      (item) =>
+        item.group === 'settings' && item.id !== SITE_MANAGEMENT_SITE_CONFIGURATION_RAIL_ID,
+    );
+  }
+  return CONNECT_PROJECT_RAIL.filter((item) => item.group === 'settings');
 }
 
 export function connectSectionLabel(section: string): string | null {
@@ -135,8 +170,6 @@ export function connectSectionLabel(section: string): string | null {
 export function connectSettingsLabel(setting: string): string | null {
   return CONNECT_SETTINGS_ITEMS.find((item) => item.value === setting)?.label ?? null;
 }
-
-export type ConnectPathProduct = 'connect' | 'worksmanager';
 
 export function connectProjectsListPath(product: ConnectPathProduct = 'connect'): string {
   return product === 'connect' ? '/connect/projects' : '/worksmanager/projects';

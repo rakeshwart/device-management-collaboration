@@ -6,6 +6,11 @@ const CONNECT_RAIL_IDS = CONNECT_PROJECT_RAIL.map((item) => item.id);
 
 const STORAGE_KEY = 'devicemanagement.prototype';
 
+/** Bump when persisted prototype settings need a one-time migration. */
+const EXPERIMENT_CONFIG_VERSION = 2;
+
+const SITE_MANAGEMENT_FIELD_DATA_RAIL_ID = 'field-data';
+
 export type PersonaId = 'licensed-admin' | 'product-user';
 
 export type ManageProjectsVariantId = 'option-01' | 'option-02';
@@ -79,6 +84,7 @@ export const CONNECT_EDITIONS: readonly ConnectEdition[] = [
 ];
 
 export type ExperimentConfig = {
+  configVersion?: number;
   persona: PersonaId;
   products: ExperimentProducts;
 };
@@ -168,9 +174,6 @@ const CONNECT_OPTIONAL_RAIL_IDS = [
   'settings-mixed-fleet',
 ] as const;
 
-/** Hidden from Site Management rail and prototype checklist (Trimble Connect edition may still use). */
-export const SITE_MANAGEMENT_EXCLUDED_RAIL_IDS = ['field-data'] as const;
-
 const SITE_MANAGEMENT_SIDE_NAV = [
   'projects',
   'explorer',
@@ -184,14 +187,15 @@ const SITE_MANAGEMENT_SIDE_NAV = [
   'settings-mixed-fleet',
   'settings-units',
 ] as const;
-
-const siteManagementExcludedRail = new Set<string>(SITE_MANAGEMENT_EXCLUDED_RAIL_IDS);
+// Field Data (`field-data`) is on the Site Management checklist but not listed here (unchecked by default).
 
 function connectDefaultSideNav(edition: ConnectEditionId): string[] {
   const catalog = catalogSideNav('connect');
   if (edition === 'site-management') {
     const selected = new Set<string>(SITE_MANAGEMENT_SIDE_NAV);
-    return catalog.filter((id) => selected.has(id));
+    return catalog.filter(
+      (id) => selected.has(id) && id !== SITE_MANAGEMENT_FIELD_DATA_RAIL_ID,
+    );
   }
 
   const optional = new Set<string>(CONNECT_OPTIONAL_RAIL_IDS);
@@ -207,6 +211,7 @@ function connectSideNavRecord(): ConnectSideNav {
 
 export function createDefaultExperimentConfig(): ExperimentConfig {
   return {
+    configVersion: EXPERIMENT_CONFIG_VERSION,
     persona: 'licensed-admin',
     products: {
       'device-management': {
@@ -310,16 +315,7 @@ function connectSideNavFrom(value: unknown, edition: ConnectEditionId): string[]
   const selected = new Set(
     value.filter((id): id is string => typeof id === 'string' && known.has(id)),
   );
-  let ids = catalog.filter((id) => selected.has(id));
-
-  if (edition === 'site-management') {
-    if (ids.some((id) => siteManagementExcludedRail.has(id))) {
-      return fallback;
-    }
-    ids = ids.filter((id) => !siteManagementExcludedRail.has(id));
-  }
-
-  return ids;
+  return catalog.filter((id) => selected.has(id));
 }
 
 function deviceManagementFrom(source: Record<string, unknown> | undefined): DeviceManagementPrototype {
@@ -421,6 +417,36 @@ export function orderedProductSideNav(productId: ProductId, ids: readonly string
   return productSideNavFrom(productId, ids);
 }
 
+function migrateExperimentConfig(config: ExperimentConfig): ExperimentConfig {
+  const version = config.configVersion ?? 0;
+  if (version >= EXPERIMENT_CONFIG_VERSION) {
+    return config;
+  }
+
+  let next: ExperimentConfig = { ...config, configVersion: EXPERIMENT_CONFIG_VERSION };
+
+  if (version < 2) {
+    const siteManagement = next.products.connect.sideNav['site-management'].filter(
+      (id) => id !== SITE_MANAGEMENT_FIELD_DATA_RAIL_ID,
+    );
+    next = {
+      ...next,
+      products: {
+        ...next.products,
+        connect: {
+          ...next.products.connect,
+          sideNav: {
+            ...next.products.connect.sideNav,
+            'site-management': siteManagement,
+          },
+        },
+      },
+    };
+  }
+
+  return next;
+}
+
 export function loadExperimentConfig(): ExperimentConfig {
   if (typeof window === 'undefined') {
     return createDefaultExperimentConfig();
@@ -437,15 +463,26 @@ export function loadExperimentConfig(): ExperimentConfig {
       return createDefaultExperimentConfig();
     }
 
-    return {
+    const loaded: ExperimentConfig = {
+      configVersion:
+        typeof parsed.configVersion === 'number' ? parsed.configVersion : undefined,
       persona: isPersonaId(parsed.persona) ? parsed.persona : DEFAULT_EXPERIMENT_CONFIG.persona,
       products: productsFrom(parsed),
     };
+
+    const migrated = migrateExperimentConfig(loaded);
+    if ((loaded.configVersion ?? 0) < EXPERIMENT_CONFIG_VERSION) {
+      saveExperimentConfig(migrated);
+    }
+    return migrated;
   } catch {
     return createDefaultExperimentConfig();
   }
 }
 
 export function saveExperimentConfig(config: ExperimentConfig) {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  window.localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify({ ...config, configVersion: EXPERIMENT_CONFIG_VERSION }),
+  );
 }

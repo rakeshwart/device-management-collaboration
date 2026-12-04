@@ -46,15 +46,8 @@ function sectionFromPath(
 }
 
 const DATA_ITEMS = CONNECT_PROJECT_RAIL.filter((item) => item.group === 'data');
+const SECTION_ITEMS = CONNECT_PROJECT_RAIL.filter((item) => item.group === 'section');
 const SETTINGS_ITEMS = CONNECT_PROJECT_RAIL.filter((item) => item.group === 'settings');
-
-function sectionRailItems(product: ConnectPathProduct) {
-  const items = CONNECT_PROJECT_RAIL.filter((item) => item.group === 'section');
-  if (product === 'worksmanager') {
-    return items.filter((item) => item.id !== 'field-data');
-  }
-  return items;
-}
 
 function applyRailVisibility(menu: HTMLElement, checked: ReadonlySet<string>) {
   menu.querySelectorAll<HTMLElement>('[data-rail-id]').forEach((item) => {
@@ -146,7 +139,7 @@ const ConnectProjectRail = memo(function ConnectProjectRail({
           })}
         </ul>
       </ModusWcMenuItem>
-      {sectionRailItems(product).map((item) => {
+      {SECTION_ITEMS.map((item) => {
         const current = section === item.value;
         return (
           <ModusWcMenuItem

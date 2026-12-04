@@ -1501,7 +1501,8 @@ dialog.prototype-config-modal .modus-wc-modal-content {
 }
 
 /* Devices list/map: fill main column; scroll inside table body, not the whole page. */
-.connect-project-main:has(.project-devices) {
+.connect-project-main:has(.project-devices),
+.connect-project-main:has(.connect-explorer-stage) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1803,7 +1804,290 @@ dialog.prototype-config-modal .modus-wc-modal-content {
 }
 
 .connect-explorer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
   gap: var(--modus-wc-spacing-sm, 0.5rem);
+}
+
+.connect-explorer-stage {
+  --modus-wc-utility-panel-width: 304px;
+  --modus-wc-utility-panel-padding: 0;
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.connect-explorer-push-target {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--modus-wc-spacing-sm, 0.5rem);
+  min-width: 0;
+  min-height: 0;
+  transition: margin-inline-end var(--modus-wc-utility-panel-transition-duration, 0.3s)
+    ease-out;
+}
+
+.connect-explorer-stage > modus-wc-utility-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.connect-explorer-stage > modus-wc-utility-panel:has(.modus-wc-utility-panel.open) {
+  pointer-events: auto;
+}
+
+.connect-explorer-file-panel.modus-wc-utility-panel {
+  left: auto !important;
+  right: 0 !important;
+  --modus-wc-utility-panel-width: 304px;
+  --modus-wc-utility-panel-padding: 0;
+}
+
+.connect-explorer-file-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--modus-wc-spacing-sm);
+  width: 100%;
+  min-width: 0;
+  padding: var(--modus-wc-spacing-md);
+}
+
+.connect-explorer-file-panel-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.connect-explorer-file-panel-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--modus-wc-spacing-2xs);
+}
+
+.connect-explorer-file-panel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+.connect-explorer-file-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 6.5rem;
+  padding-block: var(--modus-wc-spacing-sm);
+  background-color: var(--modus-wc-color-base-100);
+  border-block-end: 1px solid var(--modus-wc-color-base-200);
+}
+
+.connect-explorer-file-preview-image {
+  display: block;
+  width: 5.2rem;
+  height: auto;
+  max-height: 6.5rem;
+}
+
+.connect-explorer-file-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--modus-wc-spacing-2xs);
+  padding: var(--modus-wc-spacing-xs) var(--modus-wc-spacing-md);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.connect-explorer-file-icon-actions {
+  display: contents;
+}
+
+.connect-explorer-file-actions > modus-wc-button {
+  flex: 0 0 auto;
+}
+
+.connect-explorer-view-btn.modus-wc-btn {
+  --modus-wc-btn-bg: #6a6976;
+  --modus-wc-btn-border-color: #6a6976;
+  --modus-wc-btn-color: var(--modus-wc-color-white);
+}
+
+.connect-explorer-file-section-heading {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: var(--modus-wc-spacing-md);
+  border-block-start: 1px solid var(--modus-wc-color-base-200);
+}
+
+.connect-explorer-file-section-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--modus-wc-spacing-xs);
+  padding: var(--modus-wc-spacing-xs) var(--modus-wc-spacing-md) var(--modus-wc-spacing-sm);
+}
+
+.connect-explorer-detail-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 3rem;
+  gap: var(--modus-wc-spacing-4xs);
+}
+
+.connect-explorer-detail-label {
+  color: var(--modus-wc-color-base-content-low-contrast);
+}
+
+.connect-explorer-detail-value {
+  font-size: var(--modus-wc-font-size-sm);
+  line-height: normal;
+  color: var(--modus-wc-color-base-content);
+}
+
+.connect-explorer-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  font-weight: var(--modus-wc-font-weight-semibold);
+  color: var(--modus-wc-color-primary);
+  cursor: pointer;
+}
+
+.connect-explorer-link:hover {
+  text-decoration: underline;
+}
+
+.connect-explorer-comments-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--modus-wc-spacing-sm);
+  min-height: 12rem;
+  padding: var(--modus-wc-spacing-xl) var(--modus-wc-spacing-md);
+  text-align: center;
+}
+
+.connect-explorer-comments-icon {
+  color: var(--modus-wc-color-base-content-low-contrast);
+  font-size: 2rem;
+}
+
+.connect-explorer-file-panel-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--modus-wc-spacing-sm);
+  width: 100%;
+  padding: var(--modus-wc-spacing-md);
+  border-block-start: 1px solid var(--modus-wc-color-base-200);
+  background-color: var(--modus-wc-color-base-page);
+}
+
+.connect-explorer-footer-comment-icon {
+  flex: 0 0 auto;
+  margin-top: var(--modus-wc-spacing-2xs);
+  color: var(--modus-wc-color-primary);
+}
+
+.connect-explorer-comment-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.connect-explorer-design-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  border: 5px solid var(--modus-wc-color-base-200);
+  border-radius: 3.75rem;
+}
+
+.connect-explorer-design-avatar img {
+  display: block;
+  width: 5.5rem;
+  height: 5.5rem;
+  object-fit: contain;
+}
+
+.connect-explorer-design-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--modus-wc-spacing-sm);
+  padding: var(--modus-wc-spacing-xs) var(--modus-wc-spacing-sm);
+  background-color: var(--modus-wc-color-base-100);
+  border: 1px solid var(--modus-wc-color-base-200);
+}
+
+.connect-explorer-design-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--modus-wc-spacing-4xs);
+  min-width: 0;
+}
+
+.connect-explorer-design-card-heading {
+  color: var(--modus-wc-color-base-content-low-contrast);
+}
+
+.connect-explorer-design-card-file {
+  word-break: break-word;
+}
+
+.connect-explorer-archived-link {
+  align-self: flex-start;
+  padding: var(--modus-wc-spacing-xs) 0;
+  border: 0;
+  background: none;
+  font-size: var(--modus-wc-font-size-sm);
+  font-weight: var(--modus-wc-font-weight-semibold);
+  color: var(--modus-wc-color-info, #009ad9);
+  cursor: pointer;
+}
+
+.connect-explorer-archived-link:hover {
+  text-decoration: underline;
+}
+
+.connect-explorer-status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--modus-wc-spacing-2xs);
+}
+
+.connect-explorer-status-success {
+  color: var(--modus-wc-color-success);
+}
+
+.connect-explorer-description-section .connect-explorer-file-section-heading {
+  display: none;
+}
+
+.connect-explorer-description-content {
+  padding-block-start: 0;
+}
+
+.connect-explorer-description-field {
+  width: 100%;
 }
 
 .connect-explorer-toolbar {
@@ -1827,6 +2111,10 @@ dialog.prototype-config-modal .modus-wc-modal-content {
 }
 
 .connect-explorer-list {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
   background-color: var(--modus-wc-color-base-page);
   border: var(--modus-wc-border-width-xs) solid var(--modus-wc-color-base-200);
 }

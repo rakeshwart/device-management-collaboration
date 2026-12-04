@@ -214,7 +214,6 @@ export function ProjectDeviceDetailsPanel({
                 aria-label="Device description"
                 customClass="project-device-panel-description-field"
                 readonly
-                resize="none"
                 rows={3}
                 value={device.description}
               />

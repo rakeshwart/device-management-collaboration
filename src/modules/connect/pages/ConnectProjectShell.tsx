@@ -2,7 +2,6 @@ import type { LogoName } from '@trimble-oss/moduswebcomponents';
 import {
   ModusWcButton,
   ModusWcIcon,
-  ModusWcLogo,
   ModusWcMenu,
   ModusWcMenuItem,
   ModusWcNavbar,

@@ -2,12 +2,12 @@ import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-reac
 
 const TOOLS = [
   { id: 'models', label: 'Models and project data', icon: 'folder_project', active: true },
-  { id: 'layers', label: 'Layers', icon: 'layer' },
-  { id: 'todos', label: 'Todos', icon: 'check_circle' },
-  { id: 'topics', label: 'Topics', icon: 'chat' },
-  { id: 'measure-1', label: 'Measurements', icon: 'pin_straight' },
-  { id: 'measure-2', label: 'Measurements', icon: 'pin_straight' },
-  { id: 'measure-3', label: 'Measurements', icon: 'pin_straight' },
+  { id: 'layers', label: 'Layers', icon: 'layer', active: false },
+  { id: 'todos', label: 'Todos', icon: 'check_circle', active: false },
+  { id: 'topics', label: 'Topics', icon: 'chat', active: false },
+  { id: 'measure-1', label: 'Measurements', icon: 'pin_straight', active: false },
+  { id: 'measure-2', label: 'Measurements', icon: 'pin_straight', active: false },
+  { id: 'measure-3', label: 'Measurements', icon: 'pin_straight', active: false },
 ] as const;
 
 export function Viewer3dLeftToolbar() {
